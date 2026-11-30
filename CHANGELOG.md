@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.1] — 2026-12-01
+
+### Fixed
+- Rasa could fail to load its model, and the bot never answered, when its Hugging Face cache had been written by another user (by local training with `docker compose run --user "$(id -u):0" rasa train`, or by an older version) and Rasa needed to add to it ("Permission denied: .../hub/..." in the logs). Seen after upgrading a stack from October 2026. A one-shot `rasa-cache-init` step now gives the cache to Rasa's user before Rasa starts.
+- The `rasa` health check reported healthy as soon as the server was up, even with no model loaded. It now requires a loaded model.
+
 ## [1.1.0] — 2026-11-30
 
 ### Added
