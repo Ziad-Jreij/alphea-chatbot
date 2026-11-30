@@ -368,6 +368,8 @@ nlu:
     - I don't have it
     - I lost my order id
     - I don't know my order id
+# The slang ("is fire") and weak-performance examples in the two feedback
+# intents below keep these messages out of report_safety_issue.
 - intent: product_feedback_positive
   examples: |
     - I'm happy with the product
@@ -395,7 +397,6 @@ nlu:
     - the app is easy to use
     - everything is fine with my product
     - I’m satisfied overall
-    # Slang praise, not a hazard (keeps these out of report_safety_issue)
     - these headphones are straight fire
     - honestly the sound quality is fire
 - intent: product_feedback_negative
@@ -425,7 +426,6 @@ nlu:
     - very poor quality, not what I expected
     - I would not recommend this to anyone
     - completely useless product
-    # Weak performance, not a hazard (keeps these out of report_safety_issue)
     - the battery doesn't last a full day
     - the battery runs flat by lunchtime
     - the heater barely warms the room

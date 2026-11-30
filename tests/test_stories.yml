@@ -582,6 +582,62 @@ stories:
     - conversation_escalation: escalate_now
   - action: action_push_state_to_dashboard
   - action: utter_handoff_ack
+- story: asking what the bot can do gets an answer (regression)
+  steps:
+  - slot_was_set:
+    - conversation_criticality: low
+  - slot_was_set:
+    - conversation_escalation: none
+  - slot_was_set:
+    - top_emotion: null
+  - slot_was_set:
+    - sentiment: null
+  - intent: chitchat
+    user: what can you help me with?
+  - action: action_infer_emotion
+  - slot_was_set:
+    - top_emotion: curiosity
+  - slot_was_set:
+    - sentiment: ambiguous
+  - action: action_update_conversation_risk
+  - slot_was_set:
+    - criticality_level: low
+  - slot_was_set:
+    - escalation: none
+  - slot_was_set:
+    - conversation_criticality: low
+  - slot_was_set:
+    - conversation_escalation: none
+  - action: action_push_state_to_dashboard
+  - action: utter_chitchat
+- story: asking who made the bot gets an answer (regression)
+  steps:
+  - slot_was_set:
+    - conversation_criticality: low
+  - slot_was_set:
+    - conversation_escalation: none
+  - slot_was_set:
+    - top_emotion: null
+  - slot_was_set:
+    - sentiment: null
+  - intent: chitchat
+    user: who built you?
+  - action: action_infer_emotion
+  - slot_was_set:
+    - top_emotion: curiosity
+  - slot_was_set:
+    - sentiment: ambiguous
+  - action: action_update_conversation_risk
+  - slot_was_set:
+    - criticality_level: low
+  - slot_was_set:
+    - escalation: none
+  - slot_was_set:
+    - conversation_criticality: low
+  - slot_was_set:
+    - conversation_escalation: none
+  - action: action_push_state_to_dashboard
+  - action: utter_chitchat
 - story: late parcel asks for the order ID without escalating
   steps:
   - slot_was_set:

@@ -13,6 +13,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Fixed
 - Aspect sentiment (ABSA) understands opinion verbs and contractions: "I love the design" is positive (it was neutral), "I don't like the screen" and "the sound isn't good" are negative. Wishes and comparisons are not read as praise ("I'd like to return it", "it looks like new"). New *screen* and *sound* aspects. On a 26-case probe, 23 are now correct (14 before).
+- "What can you do?" and "Who made you?" got no reply at all: their chitchat responses were missing from the domain.
 - "My parcel is three days late" and similar delay messages are understood as order-status questions (they fell back to "Is there anything else I can do?").
 
 ## [1.0.3] — 2026-11-30

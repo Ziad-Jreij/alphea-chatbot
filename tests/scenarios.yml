@@ -29,5 +29,9 @@ scenarios:
     turns: ["my charger started sparking and smoking"]
   - name: safety report interrupts the return form
     turns: ["I want to return an item", "the battery is swollen and getting hot"]
+  - name: asking what the bot can do gets an answer (regression)
+    turns: ["what can you help me with?"]
+  - name: asking who made the bot gets an answer (regression)
+    turns: ["who built you?"]
   - name: late parcel asks for the order ID without escalating
     turns: ["my parcel is three days late"]

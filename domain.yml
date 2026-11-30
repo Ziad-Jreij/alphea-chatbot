@@ -553,6 +553,18 @@ responses:
         I’m Alphea, your virtual customer service assistant. I’m here to help you with
         orders, returns, and account questions.
 
+  utter_chitchat/ask_purpose:
+    - text: >
+        I can track your orders, start a return or cancel an order, change a delivery
+        address, report a damaged item, reset your password, and answer questions about
+        shipping and refunds. If you’d rather talk to a person, just ask and I’ll bring
+        in a human agent.
+
+  utter_chitchat/ask_creator:
+    - text: >
+        I’m Alphea, an open-source customer service assistant, set up by this shop’s
+        team to help you with orders, returns and account questions.
+
   utter_oos_generic:
     - text: >
         That’s an interesting question, but it’s outside what I can help with.  
