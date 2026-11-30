@@ -1,5 +1,5 @@
 from rasa_sdk.events import SessionStarted, ActionExecuted, EventType
-from typing import Any, Text, Dict, List, Optional
+from typing import Any, Text, Dict, List, Optional, Union
 from rasa_sdk import Action, Tracker, FormValidationAction
 from rasa_sdk.executor import CollectingDispatcher
 from rasa_sdk.types import DomainDict
@@ -551,6 +551,25 @@ def _build_absa_rows_for_message(
 
     return rows
 
+def _match_folder_owner(path: Union[str, Path]) -> None:
+    """Give a dataset file the owner of its folder.
+
+    In Docker the action server runs as root and ./datasets is a bind mount
+    owned by the user who cloned the repo, so files it creates would be owned
+    by root on the host. This also repairs files written by older versions.
+    Does nothing when not running as root.
+    """
+    if not hasattr(os, "geteuid") or os.geteuid() != 0:
+        return
+    try:
+        folder = os.stat(os.path.dirname(os.path.abspath(path)))
+        current = os.stat(path)
+        if (current.st_uid, current.st_gid) != (folder.st_uid, folder.st_gid):
+            os.chown(path, folder.st_uid, folder.st_gid)
+    except OSError as e:
+        logger.warning("[dataset] could not set the owner of %s: %s", path, e)
+
+
 def _export_absa_rows(rows: List[Dict[str, Any]]) -> None:
     """
     Append ABSA rows to data/aspect_sentiment_sessions.csv, deduplicating by
@@ -604,6 +623,7 @@ def _export_absa_rows(rows: List[Dict[str, Any]]) -> None:
             writer.writerow(r)
         for r in new_unique_rows:
             writer.writerow(r)
+    _match_folder_owner(csv_path)
 
     logger.info(
         "[ABSA] CSV write complete: %d existing + %d new rows",
@@ -1800,6 +1820,7 @@ class ActionExportConversationSummary(Action):
             writer = csv.DictWriter(f, fieldnames=fieldnames)
             writer.writeheader()
             writer.writerows(existing_rows)
+        _match_folder_owner(csv_path)
 
         # mark that export happened at least once
         return [

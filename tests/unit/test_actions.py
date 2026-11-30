@@ -122,3 +122,37 @@ def test_early_high_fades_after_calm_turns():
 def test_every_turn_is_audited():
     state = run_turns([("low", 0.8), ("medium", 0.6)])
     assert [e["turn_level"] for e in state["escalation_audit_log"]] == ["low", "medium"]
+
+
+# ── Dataset file ownership ───────────────────────────────────────────────────
+
+def _fake_stat(owners):
+    class Stat:
+        def __init__(self, uid, gid):
+            self.st_uid, self.st_gid = uid, gid
+    return lambda path: Stat(*owners[str(path)])
+
+
+def test_dataset_file_gets_folder_owner_when_root(monkeypatch, tmp_path):
+    csv_file = tmp_path / "conversation_sessions.csv"
+    owners = {str(tmp_path): (1000, 1000), str(csv_file): (0, 0)}
+    calls = []
+    monkeypatch.setattr(actions.os, "geteuid", lambda: 0)
+    monkeypatch.setattr(actions.os, "stat", _fake_stat(owners))
+    monkeypatch.setattr(actions.os, "chown", lambda p, u, g: calls.append((str(p), u, g)))
+    actions._match_folder_owner(csv_file)
+    assert calls == [(str(csv_file), 1000, 1000)]
+
+
+def test_dataset_file_left_alone_when_owner_matches_or_not_root(monkeypatch, tmp_path):
+    csv_file = tmp_path / "conversation_sessions.csv"
+    owners = {str(tmp_path): (1000, 1000), str(csv_file): (1000, 1000)}
+    calls = []
+    monkeypatch.setattr(actions.os, "stat", _fake_stat(owners))
+    monkeypatch.setattr(actions.os, "chown", lambda p, u, g: calls.append(p))
+    monkeypatch.setattr(actions.os, "geteuid", lambda: 0)
+    actions._match_folder_owner(csv_file)            # already matches
+    owners[str(csv_file)] = (0, 0)
+    monkeypatch.setattr(actions.os, "geteuid", lambda: 1000)
+    actions._match_folder_owner(csv_file)            # not root: can't chown anyway
+    assert calls == []
