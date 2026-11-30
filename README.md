@@ -101,7 +101,7 @@ Open the [demo shop](http://localhost:5001/shop.html) and click one of the messa
 | `I want to return an item` | Runs the return form with order-ID validation |
 | `someone used my credit card without permission` | **Fraud** risk category goes HIGH, and the chat is handed to a human with an explanation |
 | `my charger started sparking and smoking` | **Safety report**: tells the customer to stop using it and unplug it, then hands the chat to a human (High, even though the tone is calm) |
-| `I love the design but the battery is awful` | ABSA picks out the *battery* complaint (negative, "awful") and the *design* aspect, and it shows up under Top Customer Complaints |
+| `I love the design but the battery is awful` | ABSA scores each aspect separately: *design* positive ("love"), *battery* negative ("awful") |
 | `this is the fourth time I'm writing about this` | Repeated-contact rule raises criticality |
 
 Then open the dashboard to see each conversation's emotion, criticality, escalation reason and aspects, and the manager overview aggregating them.
@@ -317,7 +317,7 @@ Build from your working tree with `docker compose up -d --build`. See [CONTRIBUT
 
 - **English only.** There is a single tenant, one bot and one dashboard admin account.
 - Escalation recall on the holdout set is 73%, so some urgent messages are missed (see [Benchmark](#benchmark-and-performance)).
-- ABSA pairs opinions that come after an aspect better than ones before it: in "I love the design", *design* is detected but scored neutral.
+- ABSA uses a fixed vocabulary of aspects and opinion words for an electronics shop (with an embedding fallback), so domain-specific terms it doesn't know, such as *keyboard* or *bright*, are missed.
 - Safety reports the NLU doesn't recognise (unusual wording such as "the battery is puffed up") still escalate when the criticality model scores them HIGH, but without the safety advice. Slang can trigger the safety flow by mistake ("this phone is hot right now").
 - Pinned to Rasa Open Source 3.6, which requires Python 3.10.
 

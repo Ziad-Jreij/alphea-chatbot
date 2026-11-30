@@ -67,3 +67,41 @@ def test_result_schema():
 def test_word_boundaries_respected():
     # "app" must not match inside "happy".
     assert all(aspect != "app experience" for aspect, _ in extract("I am happy with it overall, great job"))
+
+
+# ── opinion verbs, contractions, opinions before the aspect ─────────────────
+
+@pytest.mark.parametrize("text,expected", [
+    ("I love the design but the battery is awful", [("battery life", "negative"), ("design", "positive")]),
+    ("I hate the new app", [("app experience", "negative")]),
+    ("awful battery", [("battery life", "negative")]),
+    ("great camera, terrible battery", [("battery life", "negative"), ("camera", "positive")]),
+    ("I really like the screen", [("screen", "positive")]),
+])
+def test_opinions_before_the_aspect(text, expected):
+    assert sorted(extract(text)) == expected
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("I don't like the screen", [("screen", "negative")]),
+    ("the sound isn't good", [("sound", "negative")]),
+    ("not a good battery", [("battery life", "negative")]),
+    ("the screen is not bad", [("screen", "neutral")]),
+])
+def test_negation_including_contractions(text, expected):
+    assert extract(text) == expected
+
+
+@pytest.mark.parametrize("text,expected", [
+    # A wish is not praise: "like" / "love" must not make anything positive.
+    ("I'd like to return the headphones because the sound is bad", ("sound", "negative")),
+    ("I would love a refund for the late delivery", ("delivery & shipping", "negative")),
+])
+def test_wishes_are_not_opinions(text, expected):
+    got = extract(text)
+    assert expected in got
+    assert not [sentiment for _, sentiment in got if sentiment == "positive"]
+
+
+def test_like_as_a_comparison_is_not_an_opinion():
+    assert absa._find_opinion_mentions_exact("it looks like new and it's like a toy") == []

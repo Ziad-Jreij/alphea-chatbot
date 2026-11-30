@@ -294,6 +294,32 @@ ASPECT_SPECS: List[Dict] = [
         ],
     },
     {
+        "name": "screen",
+        "terms": [
+            "screen", "display", "touchscreen", "touch screen", "brightness",
+            "screen resolution",
+        ],
+        "category": "Features",
+        "business": "product_quality",
+        "anchors": [
+            "the screen is too dim to read outside",
+            "the display is sharp and bright",
+        ],
+    },
+    {
+        "name": "sound",
+        "terms": [
+            "sound", "sound quality", "audio", "audio quality", "speaker", "speakers",
+            "bass", "volume", "microphone", "mic",
+        ],
+        "category": "Features",
+        "business": "product_quality",
+        "anchors": [
+            "the sound is muffled and tinny",
+            "the audio quality is crisp with deep bass",
+        ],
+    },
+    {
         "name": "design",
         "terms": [
             "design", "look", "looks", "appearance", "style", "aesthetic",
@@ -654,6 +680,7 @@ _OPINION_SEEDS: Dict[str, List[str]] = {
         "easy to use", "intuitive", "fast", "smooth", "reliable", "solid",
         "good value", "worth every penny", "well packaged", "arrived on time",
         "fixed it right away", "professional", "kind", "appreciate",
+        "good", "nice", "best", "beautiful", "comfortable",
     ],
     "negative": [
         "terrible", "awful", "horrible", "very bad", "poor", "unacceptable",
@@ -663,6 +690,7 @@ _OPINION_SEEDS: Dict[str, List[str]] = {
         "rude", "unhelpful", "overpriced", "too expensive", "too high", "unfair",
         "confusing", "hard to use", "difficult", "annoying", "dangerous",
         "not safe", "charged twice", "billing error", "unauthorized charge",
+        "bad", "worst", "useless",
     ],
     "neutral": [
         "okay", "fine", "average", "decent", "acceptable", "not bad",
@@ -670,11 +698,23 @@ _OPINION_SEEDS: Dict[str, List[str]] = {
     ],
 }
 
+# Opinion verbs ("I love the design", "I hate the new app"). Exact match only,
+# not embedding seeds, and only where they express an opinion: see
+# _verb_is_opinion ("I'd like to return it" and "looks like" are not).
+_OPINION_VERBS: Dict[str, str] = {
+    "love": "positive", "loved": "positive", "adore": "positive",
+    "enjoy": "positive", "enjoyed": "positive",
+    "like": "positive", "liked": "positive",
+    "hate": "negative", "hated": "negative",
+    "dislike": "negative", "disliked": "negative", "can't stand": "negative",
+}
+
 # Flat lookup: phrase → polarity  (used for O(1) exact match)
 _EXACT_OPINION: Dict[str, str] = {}
 for _pol, _phrases in _OPINION_SEEDS.items():
     for _ph in _phrases:
         _EXACT_OPINION[_ph.lower()] = _pol
+_EXACT_OPINION.update(_OPINION_VERBS)
 
 
 # ═════════════════════════════════════════════════════════════════════════════
@@ -750,6 +790,33 @@ _NEGATION_TOKENS = {
     "hardly", "barely", "scarcely",
 }
 _NEGATION_WINDOW = 4   # tokens to the left of the opinion phrase
+
+
+def _negation_tokens(text_lc: str) -> List[str]:
+    """Tokens for negation checks, with contractions expanded: the tokenizer
+    splits "don't" into "don", "'", "t", which hides the negation."""
+    return re.findall(r"\w+|\S", re.sub(r"n['’]t\b", " not", text_lc))
+
+
+# A verb after these is a wish, not an opinion: "I'd love a refund",
+# "I would like to return it".
+_WISH_WORDS = {"would", "d", "should", "could", "wanna"}
+# "like" after these is a comparison: "looks like", "it's like new".
+_LIKE_COMPARISON_WORDS = {
+    "look", "looks", "looked", "looking", "seem", "seems", "seemed", "feel", "feels",
+    "felt", "sound", "sounds", "sounded", "something", "anything", "nothing", "just",
+    "more", "less", "s", "is", "was", "are", "were", "be", "been", "exactly",
+}
+
+
+def _verb_is_opinion(tokens: List[str], verb_token: int, verb: str) -> bool:
+    """False when an opinion verb is used as a wish or a comparison."""
+    prev = tokens[verb_token - 1] if verb_token > 0 else ""
+    if prev in _WISH_WORDS:
+        return False
+    if verb in ("like", "liked") and prev in _LIKE_COMPARISON_WORDS:
+        return False
+    return True
 
 
 def _is_negated(text_tokens: List[str], opinion_start_token: int) -> bool:
@@ -873,7 +940,7 @@ def _find_opinion_mentions_exact(text: str) -> List[Dict]:
     """Return all non-overlapping opinion mentions via exact substring match,
     with word-boundary enforcement."""
     text_lc = text.lower()
-    tokens = re.findall(r"\w+|\S", text_lc)
+    tokens = _negation_tokens(text_lc)
 
     mentions: List[Dict] = []
     used: List[Tuple[int, int]] = []
@@ -891,7 +958,10 @@ def _find_opinion_mentions_exact(text: str) -> List[Dict]:
 
             # Negation check
             char_before = text_lc[:idx]
-            tok_idx = len(re.findall(r"\w+|\S", char_before))
+            tok_idx = len(_negation_tokens(char_before))
+            if phrase in _OPINION_VERBS and not _verb_is_opinion(tokens, tok_idx, phrase):
+                search_from = idx + 1
+                continue
             negated = _is_negated(tokens, tok_idx)
 
             raw_sentiment = _EXACT_OPINION[phrase]
