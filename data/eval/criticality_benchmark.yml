@@ -17,8 +17,10 @@
 #           hypothetical or hearsay concerns with no actual incident.
 #
 # source:  thesis  original 40-case set from the thesis evaluation
-#          draft   added in Phase 2 (2026-10), drafted by Claude Code —
-#                  NEEDS HUMAN REVIEW before results are quoted externally
+#          draft   added in Phase 2 (2026-10), drafted by Claude Code.
+#                  holdout: all 90 reviewed by the maintainer (2026-11-30),
+#                  labels unchanged (see the README's benchmark caveats);
+#                  dev: not yet independently reviewed
 # tags:    trap categories, reported separately by the eval script
 #          negation, hearsay, question, contrast, safety_word, repeated
 # split:   dev (default) — used while designing and tuning criticality

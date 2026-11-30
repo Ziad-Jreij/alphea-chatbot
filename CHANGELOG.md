@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Safety reports have their own intent (`report_safety_issue`: sparks, smoke, fire, burning smells, electric shocks, swollen or leaking batteries, injuries, fumes). The bot first tells the customer to stop using the product and unplug it, then hands the chat to a human, also when a form is in progress. A recognised safety report is always scored High (reason code `SAFETY_REPORT`). Previously these messages fell back to `nlu_fallback`, and the customer got a handoff followed by "Is there anything else I can do?" with no safety advice.
 
 ### Changed
+- The 90 holdout benchmark labels were reviewed by the maintainer. All kept: on 17 the reviewer leaned towards high, but they stay medium under the rubric. The README explains this, and the published numbers are unchanged (87.8% accuracy, 73.3% high recall).
 - `actions/actions.py` (2,000 lines) is split into one module per area: analysis, aspects, risk, orders, account, forms, session, reporting and common. Behaviour is unchanged: a run of every action against 29 conversation states gave identical events, messages, CSV rows and dashboard payloads before and after.
 - In the form interruption rules, the handoff is recorded before the risk update, so a High score can no longer cut the rule short.
 
