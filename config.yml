@@ -25,7 +25,7 @@ pipeline:
     ambiguity_threshold: 0.1
 
   # Emotion, criticality and ABSA are NOT part of the NLU pipeline: they run in
-  # the action server (see _infer_emotion_slots in actions/actions.py), which is
+  # the action server (see _infer_emotion_slots in actions/analysis.py), which is
   # the only container with torch and the model weights. Adding the components
   # here would score every message twice. Model choice is set via env vars
   # (CRITICALITY_MODEL, GPU_ENABLED) on the rasa-actions service.

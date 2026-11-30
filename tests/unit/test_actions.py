@@ -1,16 +1,18 @@
 """Custom actions: order-ID handling around forms (regressions from Phase 2)."""
+import os
+
 import pytest
 from rasa_sdk import Tracker
 from rasa_sdk.events import SlotSet
 from rasa_sdk.executor import CollectingDispatcher
 
-from actions import actions
+from actions import analysis, common, forms, session
 
 
 @pytest.fixture(autouse=True)
 def no_models(monkeypatch):
     # Validators score emotion/criticality on every turn; not under test here.
-    monkeypatch.setattr(actions, "_infer_emotion_slots", lambda tracker: {})
+    monkeypatch.setattr(forms, "_infer_emotion_slots", lambda tracker: {})
 
 
 def make_tracker(text="", entities=(), slots=None):
@@ -38,30 +40,30 @@ def slot_values(events):
 
 def test_clear_context_wipes_stale_order_id():
     tracker = make_tracker("I want to cancel an order", slots={"order_id": "ORD-55555"})
-    events = actions.ActionClearContext().run(CollectingDispatcher(), tracker, {})
+    events = session.ActionClearContext().run(CollectingDispatcher(), tracker, {})
     assert slot_values(events)["order_id"] is None
 
 
 def test_clear_context_keeps_order_id_from_current_message():
     tracker = make_tracker("cancel ord-12345", [order_entity("ord-12345")], {"order_id": "ORD-55555"})
-    events = actions.ActionClearContext().run(CollectingDispatcher(), tracker, {})
+    events = session.ActionClearContext().run(CollectingDispatcher(), tracker, {})
     assert events[-1] == SlotSet("order_id", "ORD-12345")
 
 
 def test_clear_context_ignores_invalid_entity():
     tracker = make_tracker("cancel 1234", [order_entity("1234")])
-    events = actions.ActionClearContext().run(CollectingDispatcher(), tracker, {})
+    events = session.ActionClearContext().run(CollectingDispatcher(), tracker, {})
     assert slot_values(events)["order_id"] is None
 
 
 # ── Pre-filled order_id in every order form ──────────────────────────────────
 
 FORM_VALIDATORS = [
-    actions.ValidateOrderStatusForm,
-    actions.ValidateReturnForm,
-    actions.ValidateCancelOrderForm,
-    actions.ValidateDamageReportForm,
-    actions.ValidateAddressUpdateForm,
+    forms.ValidateOrderStatusForm,
+    forms.ValidateReturnForm,
+    forms.ValidateCancelOrderForm,
+    forms.ValidateDamageReportForm,
+    forms.ValidateAddressUpdateForm,
 ]
 
 
@@ -84,7 +86,7 @@ def run_turns(turns):
     slots = {}
     state = {}
     for level, confidence in turns:
-        state = actions._update_conversation_risk(make_tracker("msg", slots=slots), level, confidence)
+        state = analysis._update_conversation_risk(make_tracker("msg", slots=slots), level, confidence)
         slots.update(state)
     return state
 
@@ -137,10 +139,10 @@ def test_dataset_file_gets_folder_owner_when_root(monkeypatch, tmp_path):
     csv_file = tmp_path / "conversation_sessions.csv"
     owners = {str(tmp_path): (1000, 1000), str(csv_file): (0, 0)}
     calls = []
-    monkeypatch.setattr(actions.os, "geteuid", lambda: 0)
-    monkeypatch.setattr(actions.os, "stat", _fake_stat(owners))
-    monkeypatch.setattr(actions.os, "chown", lambda p, u, g: calls.append((str(p), u, g)))
-    actions._match_folder_owner(csv_file)
+    monkeypatch.setattr(os, "geteuid", lambda: 0)
+    monkeypatch.setattr(os, "stat", _fake_stat(owners))
+    monkeypatch.setattr(os, "chown", lambda p, u, g: calls.append((str(p), u, g)))
+    common._match_folder_owner(csv_file)
     assert calls == [(str(csv_file), 1000, 1000)]
 
 
@@ -148,11 +150,31 @@ def test_dataset_file_left_alone_when_owner_matches_or_not_root(monkeypatch, tmp
     csv_file = tmp_path / "conversation_sessions.csv"
     owners = {str(tmp_path): (1000, 1000), str(csv_file): (1000, 1000)}
     calls = []
-    monkeypatch.setattr(actions.os, "stat", _fake_stat(owners))
-    monkeypatch.setattr(actions.os, "chown", lambda p, u, g: calls.append(p))
-    monkeypatch.setattr(actions.os, "geteuid", lambda: 0)
-    actions._match_folder_owner(csv_file)            # already matches
+    monkeypatch.setattr(os, "stat", _fake_stat(owners))
+    monkeypatch.setattr(os, "chown", lambda p, u, g: calls.append(p))
+    monkeypatch.setattr(os, "geteuid", lambda: 0)
+    common._match_folder_owner(csv_file)            # already matches
     owners[str(csv_file)] = (0, 0)
-    monkeypatch.setattr(actions.os, "geteuid", lambda: 1000)
-    actions._match_folder_owner(csv_file)            # not root: can't chown anyway
+    monkeypatch.setattr(os, "geteuid", lambda: 1000)
+    common._match_folder_owner(csv_file)            # not root: can't chown anyway
     assert calls == []
+
+
+# ── action registry ──────────────────────────────────────────────────────────
+
+def test_every_domain_action_is_registered():
+    """The action server finds every custom action domain.yml declares.
+
+    rasa_sdk imports each module in the actions package and registers the
+    Action subclasses it finds; a class lost while moving code between modules
+    would otherwise only show up as a failed conversation.
+    """
+    from pathlib import Path
+
+    import yaml
+    from rasa_sdk.executor import ActionExecutor
+
+    domain = yaml.safe_load((Path(__file__).resolve().parents[2] / "domain.yml").read_text())
+    executor = ActionExecutor()
+    executor.register_package("actions")
+    assert set(domain["actions"]) == set(executor.actions)

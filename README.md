@@ -145,7 +145,7 @@ Only the dashboard (5001) and Rasa (5005) are published. Postgres, Prometheus, G
 
 ## AI components
 
-All three models run in the **action server**, not in the Rasa NLU pipeline, so only one container needs torch and the model weights. Each user turn is scored once, in `_infer_emotion_slots` in [`actions/actions.py`](actions/actions.py).
+All three models run in the **action server**, not in the Rasa NLU pipeline, so only one container needs torch and the model weights. Each user turn is scored once, in `_infer_emotion_slots` in [`actions/analysis.py`](actions/analysis.py).
 
 ### 1. Emotion detection ([`components/emotion.py`](components/emotion.py))
 
@@ -260,7 +260,7 @@ They can contain whatever customers type. Handle them as personal data.
 ## Project structure
 
 ```
-actions/            Rasa custom actions: forms, order flows, escalation, dashboard sync
+actions/            Rasa custom actions, one module per area (see actions/__init__.py)
 components/         emotion.py, criticality.py, absa.py (the three AI components)
 integrations/       Order providers (mock, REST) and input validators
 dashboard/          Flask API + agent dashboard and login pages
