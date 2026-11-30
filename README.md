@@ -266,7 +266,7 @@ integrations/       Order providers (mock, REST) and input validators
 dashboard/          Flask API + agent dashboard and login pages
 webchat/            Demo shop (shop.html) and the plain full-screen chat page
 data/               Rasa NLU, rules and stories; criticality keywords; eval/ benchmark
-tests/              Unit tests (tests/unit), recorded dialogue tests, scenarios
+tests/              Unit tests (tests/unit), end-to-end tests (tests/e2e), recorded dialogue tests
 scripts/            setup.sh, eval_criticality.py, record_test_stories.py
 docker/             Dockerfiles for rasa, actions and dashboard
 monitoring/         Prometheus config and the provisioned Grafana dashboard
@@ -278,7 +278,7 @@ domain.yml, config.yml, endpoints.yml, credentials.yml   Rasa configuration
 
 ## Development
 
-CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs `ruff`, about 155 unit tests (no model downloads), `rasa data validate`, a full `rasa train` and the recorded dialogue tests on every push and pull request. To run the same checks locally:
+CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs `ruff`, about 155 unit tests (no model downloads), `rasa data validate`, a full `rasa train`, the recorded dialogue tests, and an end-to-end test that builds the whole stack and plays the demo shop's six scenarios on every push and pull request. To run the same checks locally:
 
 ```bash
 # Lint + unit tests
@@ -288,6 +288,10 @@ docker compose run --rm --no-deps -v "$PWD":/app -w /app rasa-actions sh -c \
 # Dialogue tests against the latest trained model
 docker compose run --rm --no-deps -v "$PWD/tests":/app/tests rasa \
   test core --stories tests/test_stories.yml --fail-on-prediction-errors
+# End-to-end: the demo shop's six scenarios against the running stack
+# (bot reply, recorded criticality vs. the shop tag, handoff, auth)
+python3 -m venv .venv-e2e && .venv-e2e/bin/pip install -q -r requirements/e2e.txt
+.venv-e2e/bin/pytest tests/e2e -v
 ```
 
 Build from your working tree with `docker compose up -d --build`. See [CONTRIBUTING.md](CONTRIBUTING.md) for the development workflow, how test stories are recorded, and benchmark rules.

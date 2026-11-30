@@ -2,6 +2,7 @@ models/*
 .rasa/*
 .hf_cache/*
 .venv/*
+.venv-*/
 /components/__pycache__
 /actions/__pycache__
 __pycache__/

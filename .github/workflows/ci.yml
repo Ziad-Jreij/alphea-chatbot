@@ -69,9 +69,86 @@ jobs:
             test core --model ci-models --stories tests/test_stories.yml \
             --out ci-results --fail-on-prediction-errors
 
+      - name: Upload the model for the end-to-end job
+        uses: actions/upload-artifact@v7
+        with:
+          name: ci-model
+          path: ci-models/*.tar.gz
+          retention-days: 1
+
       - name: Upload failed stories
         if: failure()
         uses: actions/upload-artifact@v7
         with:
           name: rasa-test-results
           path: ci-results/
+
+  e2e:
+    name: End-to-end shop scenarios
+    needs: dialogue
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      COMPOSE: docker compose -f docker-compose.yml -f .github/ci/compose.e2e.yml
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+
+      - name: Download the model trained by the dialogue job
+        uses: actions/download-artifact@v8
+        with:
+          name: ci-model
+          path: models
+
+      # Same BERT weights as the dialogue job, used by the Rasa server at runtime
+      - name: Cache HuggingFace models (Rasa)
+        uses: actions/cache@v6
+        with:
+          path: .ci-cache/huggingface
+          key: hf-bert-base-uncased-v1
+
+      # Emotion, criticality and ABSA models loaded by the action server (~1 GB)
+      - name: Cache HuggingFace models (actions)
+        uses: actions/cache@v6
+        with:
+          path: .ci-cache/hf-actions
+          key: hf-actions-v1-${{ hashFiles('components/*.py') }}
+          restore-keys: hf-actions-v1-
+
+      - name: Configure (scripts/setup.sh)
+        run: |
+          mkdir -p .ci-cache/huggingface .ci-cache/hf-actions
+          chmod -R a+rwX .ci-cache
+          bash scripts/setup.sh --no-model
+          ls -la models
+
+      - name: Build and start the stack
+        run: $COMPOSE up -d --build --wait --wait-timeout 900
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.10"
+          cache: pip
+          cache-dependency-path: requirements/e2e.txt
+
+      - name: End-to-end tests
+        run: |
+          pip install -r requirements/e2e.txt
+          pytest tests/e2e -v
+
+      - name: Collect service logs
+        if: failure()
+        run: $COMPOSE logs --no-color > e2e-logs.txt 2>&1 || true
+
+      - name: Upload service logs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-logs
+          path: e2e-logs.txt
+
+      - name: Stop the stack
+        if: always()
+        run: $COMPOSE down -v

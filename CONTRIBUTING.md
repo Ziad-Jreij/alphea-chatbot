@@ -41,7 +41,13 @@ docker compose run --rm --no-deps -v "$PWD":/app -w /app rasa-actions sh -c \
 docker compose run --rm --no-deps rasa data validate
 docker compose run --rm --no-deps -v "$PWD/tests":/app/tests rasa \
   test core --stories tests/test_stories.yml --fail-on-prediction-errors
+# End-to-end: the demo shop's six scenarios against the running stack
+# (bot reply, recorded criticality vs. the shop tag, handoff, auth)
+python3 -m venv .venv-e2e && .venv-e2e/bin/pip install -q -r requirements/e2e.txt
+.venv-e2e/bin/pytest tests/e2e -v
 ```
+
+The end-to-end test reads the scenarios and their Low / Medium / High tags from `webchat/shop.html`. If you change a scenario or the criticality logic, the tag on the shop page must still match what the bot does.
 
 ## Dialogue test stories
 

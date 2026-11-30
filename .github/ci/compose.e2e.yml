@@ -1,0 +1,10 @@
+# CI only (.github/workflows/ci.yml, job "e2e"): keep the Hugging Face caches
+# in the workspace so actions/cache can save and restore them between runs.
+# Paths are relative to the repository root (the first compose file's folder).
+services:
+  rasa-actions:
+    volumes:
+      - ./.ci-cache/hf-actions:/root/.cache/huggingface
+  rasa:
+    volumes:
+      - ./.ci-cache/huggingface:/app/.cache/huggingface
