@@ -136,3 +136,14 @@ def test_login_rate_limit_ignores_spoofed_forwarded_for(client):
 @pytest.mark.parametrize("path", ["/app.py", "/../.env", "/observability/logging_config.py"])
 def test_only_html_files_are_served(client, path):
     assert client.get(path).status_code == 404
+
+
+# ── Schema ───────────────────────────────────────────────────────────────────
+
+def test_create_schema_is_idempotent(dash, client, auth):
+    """Every gunicorn worker runs _create_schema() at import; repeats must be no-ops."""
+    client.post("/api/update_session", headers=INGEST, json={"session_id": "schema-test", "criticality": "low"})
+    dash._create_schema()
+    dash._create_schema()
+    assert client.get("/api/sessions/schema-test", headers=auth).status_code == 200
+

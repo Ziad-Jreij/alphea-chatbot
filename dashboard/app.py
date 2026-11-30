@@ -93,11 +93,25 @@ class ChatSession(Base):
     updated_at = Column(DateTime(timezone=True), index=True)
     created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
-try:
-    Base.metadata.create_all(engine)
-except Exception:
-    # Another gunicorn worker won the race and already created the table; safe to ignore.
-    engine.dispose()
+# Any constant works; it only has to be the same in every worker.
+_SCHEMA_LOCK_ID = 7316642
+
+
+def _create_schema() -> None:
+    """Create the tables if they don't exist.
+
+    Gunicorn starts its workers at the same moment. On PostgreSQL a
+    transaction-scoped advisory lock makes them take turns, so the second
+    worker finds the table and skips it, instead of failing with a duplicate
+    key on a fresh database. Real connection errors still stop the worker.
+    """
+    with engine.begin() as conn:
+        if conn.dialect.name == "postgresql":
+            conn.execute(text("SELECT pg_advisory_xact_lock(:id)"), {"id": _SCHEMA_LOCK_ID})
+        Base.metadata.create_all(conn)
+
+
+_create_schema()
 _SessionFactory = sessionmaker(bind=engine)
 
 @contextmanager
