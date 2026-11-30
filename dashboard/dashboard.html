@@ -814,6 +814,23 @@
       satisfied: "#10b981", confused: "#3b82f6", neutral: "#6b7280"
     };
 
+    // Emotion shown to agents: the business category the action server sends
+    // (emotion_group). Sessions recorded before v1.0.3 only have the raw model label.
+    const EMOTION_NAMES = {
+      frustrated: "Frustrated", anxious: "Anxious", disappointed: "Disappointed",
+      satisfied: "Satisfied", confused: "Confused", neutral: "Neutral"
+    };
+    function emotionKey(s) {
+      return String(s.emotion_group || s.emotion || "").toLowerCase();
+    }
+    function emotionName(key) {
+      return EMOTION_NAMES[key] || (key ? key.charAt(0).toUpperCase() + key.slice(1) : "Neutral");
+    }
+    function modelEmotion(s) {   // raw model output, e.g. "excitement · 91%"
+      if (!s.emotion) return "N/A";
+      return s.emotion + (s.emotion_score != null ? ` · ${Math.round(s.emotion_score * 100)}%` : "");
+    }
+
     let currentSessionId = null;
 
     function statusClass(s) {
@@ -890,7 +907,7 @@
           meta.innerHTML = `
             ${getEscalationBadge(s.conversation_escalation || s.escalation)}
             ${getCriticalityBadge(s.criticality)}
-            <span>${s.emotion ? s.emotion + (s.emotion_score != null ? ` (${Math.round(s.emotion_score*100)}%)` : "") : "Neutral"}</span>
+            <span title="Model: ${escHtml(modelEmotion(s))}">${EMOTION_ICONS[emotionKey(s)] || ""} ${escHtml(emotionName(emotionKey(s)))}</span>
             <span style="margin-left:auto;color:#9ca3af;">${lastActive}</span>
           `;
 
@@ -1047,11 +1064,11 @@
           <div class="detail-card-title">Emotional State</div>
           <div class="detail-row">
             <span class="detail-key">Emotion</span>
-            <span class="detail-val" style="color:${EMOTION_COLORS[(s.emotion||"neutral").toLowerCase()]||"#111827"}">${fmt(s.emotion,"Neutral")}</span>
+            <span class="detail-val" style="color:${EMOTION_COLORS[emotionKey(s) || "neutral"]||"#111827"}">${escHtml(emotionName(emotionKey(s)))}</span>
           </div>
           <div class="detail-row">
-            <span class="detail-key">Confidence</span>
-            <span class="detail-val">${fmtPct(s.emotion_score)}</span>
+            <span class="detail-key">Model output</span>
+            <span class="detail-val">${escHtml(modelEmotion(s))}</span>
           </div>
           <div class="detail-row">
             <span class="detail-key">Sentiment</span>
@@ -1106,9 +1123,9 @@
         viewCriticality.style.color = (String(s.criticality).toLowerCase() === "high" || (critScore && Number(critScore) > 0.7))
           ? "#ef4444" : "#111827";
 
-        const emotionScore = s.emotion_score != null ? ` (${Math.round(s.emotion_score*100)}%)` : "";
-        viewEmotion.textContent = s.emotion ? s.emotion + emotionScore : "N/A";
-        viewEmotion.style.color = EMOTION_COLORS[(s.emotion||"").toLowerCase()] || "#111827";
+        viewEmotion.textContent = emotionKey(s) ? emotionName(emotionKey(s)) : "N/A";
+        viewEmotion.title       = "Model: " + modelEmotion(s);
+        viewEmotion.style.color = EMOTION_COLORS[emotionKey(s)] || "#111827";
 
         const convEsc    = s.conversation_escalation || s.escalation || "none";
         const escLower   = convEsc.toLowerCase();

@@ -36,6 +36,7 @@ import socketio
 ROOT = Path(__file__).resolve().parents[2]
 SHOP = ROOT / "webchat" / "shop.html"
 TAG_TO_LEVEL = {"low": "low", "med": "medium", "high": "high"}
+EMOTION_GROUPS = {"frustrated", "anxious", "disappointed", "satisfied", "confused", "neutral"}
 
 REPLY_TIMEOUT = 120   # first message of a run loads the models
 QUIET_SECONDS = 4     # a turn is over after this long without a new bot message
@@ -184,3 +185,7 @@ def test_shop_scenario(message, tag, token):
     assert bool(record.get("handoff_requested")) == (expected == "high"), (
         f"{message!r}: handoff_requested={record.get('handoff_requested')} for a {expected} message"
     )
+    group = record.get("emotion_group")
+    assert group in EMOTION_GROUPS, f"{message!r}: emotion_group={group!r} is not a business category"
+    if expected == "high":
+        assert group != "satisfied", f"{message!r}: a high-risk message is shown as Satisfied"

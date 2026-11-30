@@ -334,6 +334,7 @@ def list_sessions():
                 "criticality":                    s.get("criticality"),
                 "emotion":                        s.get("emotion"),
                 "emotion_score":                  s.get("emotion_score"),
+                "emotion_group":                  s.get("emotion_group"),
                 "updated_at":                     s.get("updated_at"),
                 "sentiment":                      s.get("sentiment"),
                 "criticality_score":              s.get("criticality_score"),
@@ -434,7 +435,8 @@ def manager_overview():
             except (ValueError, TypeError):
                 pass
 
-        emo = (s.get("emotion") or "").lower()
+        # Business category; sessions recorded before v1.0.3 only have the raw label.
+        emo = (s.get("emotion_group") or s.get("emotion") or "").lower()
         if emo:
             emotion_counts[emo] += 1
 

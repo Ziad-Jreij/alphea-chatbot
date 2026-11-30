@@ -9,7 +9,7 @@ import requests
 import csv
 from rasa_sdk.events import SlotSet, EventType, FollowupAction
 from threading import Lock
-from components.emotion import ensure_emotion_pipe, coarse_from_label, map_to_business_emotion
+from components.emotion import ensure_emotion_pipe, coarse_from_label, display_emotion, map_to_business_emotion
 from components.criticality import infer_criticality_for_text
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -107,7 +107,8 @@ def _build_absa_insights(rows: list) -> Dict[str, Any]:
         elif pos > neg and pos >= neu:
             dominant = "positive"
 
-        top_emotion = b["emotions"].most_common(1)[0][0] if b["emotions"] else None
+        top_raw = b["emotions"].most_common(1)[0][0] if b["emotions"] else None
+        top_emotion = map_to_business_emotion(top_raw) if top_raw else None
 
         result[b["display"]] = {
             "business_aspect":    biz,
@@ -1981,6 +1982,12 @@ class ActionPushStateToDashboard(Action):
         )
         sentiment = tracker.get_slot("sentiment") or "n/a"
 
+        # Business category for agents (see display_emotion); the raw model
+        # label is still sent as "emotion".
+        emotion_group = display_emotion(top_emotion, criticality_level)
+        if emotion_group != map_to_business_emotion(top_emotion):
+            sentiment = "neutral"   # the positive reading was overridden on a high-risk turn
+
         # ---- Decide dashboard status color (green / black / red) ----
         if handoff_requested or escalation == "escalate_now" or conversation_escalation == "escalate_now":
             status = "red"
@@ -1997,6 +2004,7 @@ class ActionPushStateToDashboard(Action):
             "criticality": criticality_level,
             "emotion": top_emotion,
             "emotion_score": top_emotion_score,
+            "emotion_group": emotion_group,
 
             # Extra metadata (useful when agent clicks a session)
             "sentiment": sentiment,

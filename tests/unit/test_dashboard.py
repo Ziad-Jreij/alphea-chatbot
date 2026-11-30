@@ -147,3 +147,15 @@ def test_create_schema_is_idempotent(dash, client, auth):
     dash._create_schema()
     assert client.get("/api/sessions/schema-test", headers=auth).status_code == 200
 
+
+def test_overview_counts_business_emotions(client, auth):
+    client.post("/api/update_session", headers=INGEST, json={
+        "session_id": "emo-new", "emotion": "excitement", "emotion_group": "neutral", "criticality": "high"})
+    client.post("/api/update_session", headers=INGEST, json={
+        "session_id": "emo-old", "emotion": "Curiosity", "criticality": "low"})   # recorded before v1.0.3
+    dist = client.get("/api/manager/overview", headers=auth).get_json()["emotion_distribution"]
+    assert "excitement" not in dist
+    assert dist.get("neutral", 0) >= 1
+    assert dist.get("curiosity", 0) >= 1
+    listed = {s["session_id"]: s for s in client.get("/api/sessions", headers=auth).get_json()}
+    assert listed["emo-new"]["emotion_group"] == "neutral"

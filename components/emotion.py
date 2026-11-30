@@ -1,6 +1,6 @@
 # components/emotion.py
 from __future__ import annotations
-from typing import Any, Dict, List, Text
+from typing import Any, Dict, List, Optional, Text
 
 # Rasa framework classes are only available in the dialog server (rasa package),
 # not in the action server (rasa-sdk only). Guard so this module can be imported
@@ -158,6 +158,20 @@ def ensure_emotion_pipe() -> TextClassificationPipeline:
 def map_to_business_emotion(raw_label: str) -> str:
     """Collapse a raw GoEmotions label to one of the 6 business buckets."""
     return _RAW_TO_BUSINESS.get((raw_label or "").lower(), "neutral")
+
+
+def display_emotion(raw_label: str, criticality: Optional[str] = None) -> str:
+    """Business bucket to show agents for a raw label on a message.
+
+    A positive bucket on a HIGH-criticality message is shown as neutral. The
+    model reads some hazard reports as positive ("My charger started sparking
+    and smoking" -> excitement, 0.91), and "Satisfied" next to a safety
+    escalation would mislead the agent. The raw label is still sent alongside.
+    """
+    bucket = map_to_business_emotion(raw_label)
+    if (criticality or "").lower() == "high" and _BUSINESS_POLARITY.get(bucket) == "positive":
+        return "neutral"
+    return bucket
 
 
 def coarse_from_label(emotion_label: str) -> str:

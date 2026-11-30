@@ -149,7 +149,7 @@ All three models run in the **action server**, not in the Rasa NLU pipeline, so 
 
 ### 1. Emotion detection ([`components/emotion.py`](components/emotion.py))
 
-A DistilBERT model trained on GoEmotions classifies each message, and the raw labels are rolled up into six business-friendly buckets: **frustrated**, **anxious**, **disappointed**, **confused**, **neutral** and **satisfied**. A recency-weighted window over the last four turns keeps one ambiguous message from flipping the displayed emotion.
+A DistilBERT model trained on GoEmotions classifies each message, and the raw labels are rolled up into six business-friendly buckets: **frustrated**, **anxious**, **disappointed**, **confused**, **neutral** and **satisfied**. A recency-weighted window over the last four turns keeps one ambiguous message from flipping the displayed emotion. The dashboard shows the bucket, with the raw label and its confidence as "Model output". On a high-risk message a positive bucket is shown as neutral, because the model reads some hazard reports as positive ("My charger started sparking and smoking" → excitement).
 
 ### 2. Criticality and escalation ([`components/criticality.py`](components/criticality.py))
 

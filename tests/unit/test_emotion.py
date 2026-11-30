@@ -45,6 +45,20 @@ def test_coarse_polarity(raw, polarity):
     assert emotion.coarse_from_label(raw) == polarity
 
 
+@pytest.mark.parametrize("raw,criticality,shown", [
+    ("excitement", "high", "neutral"),        # "my charger is sparking" read as excitement
+    ("gratitude", "HIGH", "neutral"),
+    ("excitement", "medium", "satisfied"),    # only HIGH overrides
+    ("excitement", None, "satisfied"),
+    ("annoyance", "high", "frustrated"),      # negative buckets are kept
+    ("fear", "high", "anxious"),
+    ("curiosity", "low", "confused"),
+    (None, "high", "neutral"),
+])
+def test_display_emotion(raw, criticality, shown):
+    assert emotion.display_emotion(raw, criticality) == shown
+
+
 def test_single_outlier_is_smoothed_away():
     label, reason = emotion.smooth_emotion("neutral", ["frustrated", "frustrated", "frustrated"])
     assert label == "frustrated"
