@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.1.0] — 2026-11-30
 
 ### Added
 - Safety reports have their own intent (`report_safety_issue`: sparks, smoke, fire, burning smells, electric shocks, swollen or leaking batteries, injuries, fumes). The bot first tells the customer to stop using the product and unplug it, then hands the chat to a human, also when a form is in progress. A recognised safety report is always scored High (reason code `SAFETY_REPORT`). Previously these messages fell back to `nlu_fallback`, and the customer got a handoff followed by "Is there anything else I can do?" with no safety advice.
