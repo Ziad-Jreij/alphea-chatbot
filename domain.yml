@@ -10,6 +10,7 @@ intents:
   - refund_policy
   - talk_to_human
   - report_damaged_product
+  - report_safety_issue
   - nlu_fallback
   - urgent_contact
   - start_return
@@ -227,6 +228,7 @@ slots:
           - out_of_scope
           - talk_to_human
           - urgent_contact
+          - report_safety_issue
   reuse_ok:
     type: categorical
     values: ["yes", "no"]
@@ -237,7 +239,7 @@ slots:
             requested_slot: reuse_ok
           - active_loop: confirm_reuse_damage_form
             requested_slot: reuse_ok
-        not_intent: [talk_to_human, urgent_contact]
+        not_intent: [talk_to_human, urgent_contact, report_safety_issue]
   email:
     type: text
     influence_conversation: true
@@ -248,7 +250,7 @@ slots:
         conditions:
           - active_loop: password_reset_form
             requested_slot: email
-        not_intent: [talk_to_human, urgent_contact]
+        not_intent: [talk_to_human, urgent_contact, report_safety_issue]
   lookup_email:
     type: text
     influence_conversation: false
@@ -257,7 +259,7 @@ slots:
         conditions:
           - active_loop: order_lookup_by_email_form
             requested_slot: lookup_email
-        not_intent: [talk_to_human, urgent_contact]
+        not_intent: [talk_to_human, urgent_contact, report_safety_issue]
   new_address:
     type: text
     influence_conversation: false
@@ -266,7 +268,7 @@ slots:
         conditions:
           - active_loop: address_update_form
             requested_slot: new_address
-        not_intent: [talk_to_human, urgent_contact]
+        not_intent: [talk_to_human, urgent_contact, report_safety_issue]
   confirm_cancel:
     type: bool
     influence_conversation: true
@@ -291,7 +293,7 @@ slots:
         conditions:
           - active_loop: return_form
             requested_slot: return_reason
-        not_intent: [talk_to_human, urgent_contact]
+        not_intent: [talk_to_human, urgent_contact, report_safety_issue]
   last_soft_affirmation_ts:
     type: text
     mappings:
@@ -305,7 +307,7 @@ slots:
         conditions:
           - active_loop: damage_report_form
             requested_slot: issue_description
-        not_intent: [talk_to_human, urgent_contact]
+        not_intent: [talk_to_human, urgent_contact, report_safety_issue]
 responses:
   #get conversation feedback via emojies
   utter_ask_conversation_feedback:
@@ -421,6 +423,15 @@ responses:
     - text: >
         Got it. I’ll connect you to a human agent now. Please stay in the chat —
         they’ll review this conversation so you don’t have to repeat everything.
+
+  # Sent by action_request_handoff, before utter_handoff_ack, when the
+  # customer reports a safety hazard.
+  utter_safety_first:
+    - text: >
+        Please stop using it right away. If it's safe to do so, switch it off,
+        unplug it and move it away from anything that can catch fire. Don't try
+        to open or repair it. If there's a fire or heavy smoke, or anyone is hurt,
+        call your local emergency number first.
 
   utter_ack_damage:
     - text: >

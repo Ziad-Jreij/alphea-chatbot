@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- Safety reports have their own intent (`report_safety_issue`: sparks, smoke, fire, burning smells, electric shocks, swollen or leaking batteries, injuries, fumes). The bot first tells the customer to stop using the product and unplug it, then hands the chat to a human, also when a form is in progress. A recognised safety report is always scored High (reason code `SAFETY_REPORT`). Previously these messages fell back to `nlu_fallback`, and the customer got a handoff followed by "Is there anything else I can do?" with no safety advice.
+
+### Changed
+- `actions/actions.py` (2,000 lines) is split into one module per area: analysis, aspects, risk, orders, account, forms, session, reporting and common. Behaviour is unchanged: a run of every action against 29 conversation states gave identical events, messages, CSV rows and dashboard payloads before and after.
+- In the form interruption rules, the handoff is recorded before the risk update, so a High score can no longer cut the rule short.
+
+### Fixed
+- "My parcel is three days late" and similar delay messages are understood as order-status questions (they fell back to "Is there anything else I can do?").
+
 ## [1.0.3] — 2026-11-30
 
 ### Added

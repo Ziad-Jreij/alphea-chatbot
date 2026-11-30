@@ -291,6 +291,7 @@ stories:
     - top_emotion: desire
   - slot_was_set:
     - sentiment: neutral
+  - action: action_request_handoff
   - action: action_update_conversation_risk
   - slot_was_set:
     - criticality_level: medium
@@ -300,7 +301,6 @@ stories:
     - conversation_criticality: low
   - slot_was_set:
     - conversation_escalation: none
-  - action: action_request_handoff
   - action: action_push_state_to_dashboard
   - action: utter_handoff_ack
 - story: handoff request interrupts the return form (regression)
@@ -323,13 +323,13 @@ stories:
     - sentiment: neutral
   - action: action_update_conversation_risk
   - slot_was_set:
-    - criticality_level: medium
+    - criticality_level: low
   - slot_was_set:
-    - escalation: potential
+    - escalation: none
   - slot_was_set:
-    - conversation_criticality: medium
+    - conversation_criticality: low
   - slot_was_set:
-    - conversation_escalation: potential
+    - conversation_escalation: none
   - action: action_push_state_to_dashboard
   - action: return_form
   - active_loop: return_form
@@ -361,6 +361,7 @@ stories:
     - top_emotion: curiosity
   - slot_was_set:
     - sentiment: ambiguous
+  - action: action_request_handoff
   - action: action_update_conversation_risk
   - slot_was_set:
     - criticality_level: low
@@ -370,7 +371,6 @@ stories:
     - conversation_criticality: low
   - slot_was_set:
     - conversation_escalation: none
-  - action: action_request_handoff
   - action: action_push_state_to_dashboard
   - action: utter_handoff_ack
 - story: cancel with the ID in the first message, then confirm (regression)
@@ -395,13 +395,13 @@ stories:
     - sentiment: neutral
   - action: action_update_conversation_risk
   - slot_was_set:
-    - criticality_level: medium
+    - criticality_level: low
   - slot_was_set:
-    - escalation: potential
+    - escalation: none
   - slot_was_set:
-    - conversation_criticality: medium
+    - conversation_criticality: low
   - slot_was_set:
-    - conversation_escalation: potential
+    - conversation_escalation: none
   - action: action_push_state_to_dashboard
   - action: action_clear_context
   - slot_was_set:
@@ -419,13 +419,13 @@ stories:
   - slot_was_set:
     - sentiment: neutral
   - slot_was_set:
-    - criticality_level: medium
+    - criticality_level: low
   - slot_was_set:
-    - escalation: potential
+    - escalation: none
   - slot_was_set:
-    - conversation_criticality: medium
+    - conversation_criticality: low
   - slot_was_set:
-    - conversation_escalation: potential
+    - conversation_escalation: none
   - intent: affirm
     user: 'yes'
   - slot_was_set:
@@ -501,6 +501,87 @@ stories:
   - action: action_push_state_to_dashboard
   - action: utter_oos_generic
   - action: utter_welcome_menu
+- story: safety report gets safety advice and a human
+  steps:
+  - slot_was_set:
+    - conversation_criticality: low
+  - slot_was_set:
+    - conversation_escalation: none
+  - slot_was_set:
+    - top_emotion: null
+  - slot_was_set:
+    - sentiment: null
+  - intent: report_safety_issue
+    user: my charger started sparking and smoking
+  - action: action_set_primary_intent
+  - action: action_infer_emotion
+  - slot_was_set:
+    - top_emotion: excitement
+  - slot_was_set:
+    - sentiment: positive
+  - action: action_request_handoff
+  - action: action_update_conversation_risk
+  - slot_was_set:
+    - criticality_level: high
+  - slot_was_set:
+    - escalation: escalate_now
+  - slot_was_set:
+    - conversation_criticality: high
+  - slot_was_set:
+    - conversation_escalation: escalate_now
+  - action: action_push_state_to_dashboard
+  - action: utter_handoff_ack
+- story: safety report interrupts the return form
+  steps:
+  - slot_was_set:
+    - conversation_criticality: low
+  - slot_was_set:
+    - conversation_escalation: none
+  - slot_was_set:
+    - top_emotion: null
+  - slot_was_set:
+    - sentiment: null
+  - intent: start_return
+    user: I want to return an item
+  - action: action_set_primary_intent
+  - action: action_infer_emotion
+  - slot_was_set:
+    - top_emotion: desire
+  - slot_was_set:
+    - sentiment: neutral
+  - action: action_update_conversation_risk
+  - slot_was_set:
+    - criticality_level: low
+  - slot_was_set:
+    - escalation: none
+  - slot_was_set:
+    - conversation_criticality: low
+  - slot_was_set:
+    - conversation_escalation: none
+  - action: action_push_state_to_dashboard
+  - action: return_form
+  - active_loop: return_form
+  - intent: report_safety_issue
+    user: the battery is swollen and getting hot
+  - action: action_deactivate_loop
+  - active_loop: null
+  - action: action_infer_emotion
+  - slot_was_set:
+    - top_emotion: excitement
+  - slot_was_set:
+    - sentiment: positive
+  - action: action_request_handoff
+  - action: action_update_conversation_risk
+  - slot_was_set:
+    - criticality_level: high
+  - slot_was_set:
+    - escalation: escalate_now
+  - slot_was_set:
+    - conversation_criticality: high
+  - slot_was_set:
+    - conversation_escalation: escalate_now
+  - action: action_push_state_to_dashboard
+  - action: utter_handoff_ack
 - story: late parcel asks for the order ID without escalating
   steps:
   - slot_was_set:

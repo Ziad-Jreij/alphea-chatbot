@@ -19,6 +19,12 @@ from observability.logging_config import get_logger
 
 logger = get_logger(__name__)
 
+SAFETY_INTENT = "report_safety_issue"
+
+
+def _latest_intent(tracker: Tracker) -> str | None:
+    return ((tracker.latest_message or {}).get("intent") or {}).get("name")
+
 
 class ActionInferEmotion(Action):
     def name(self) -> Text:
@@ -88,6 +94,14 @@ class ActionUpdateConversationRisk(Action):
         level = (crit.get("criticality_level") or "low").lower()
         score = float(crit.get("criticality_score") or _CRIT2SCORE.get(level, 0.2))
         turn_escalation = crit.get("escalation") or _ESCALATION_MAP.get(level, "none")
+
+        # A recognised safety report is high risk whatever the model scored,
+        # so the dashboard never shows a hazard handed off as "medium".
+        if _latest_intent(tracker) == SAFETY_INTENT and level != "high":
+            level, turn_escalation = "high", _ESCALATION_MAP["high"]
+            score = max(score, _CRIT2SCORE["high"])
+            crit["criticality_reason_code"] = "SAFETY_REPORT"
+            crit["criticality_explanation"] = "The customer reported a safety hazard."
 
         # CONVERSATION-LEVEL RISK (shared helper)
         conv_state = _update_conversation_risk(
@@ -161,7 +175,11 @@ class ActionRequestHandoff(Action):
             f"[handoff] ticket created | overall={overall} last={last} | conv_id={tracker.sender_id}"
         )
 
-        # optional: mark that a handoff was requested
+        # Safety advice comes before utter_handoff_ack (sent by the rule),
+        # on every handoff path: the safety rule and the form interruptions.
+        if _latest_intent(tracker) == SAFETY_INTENT:
+            dispatcher.utter_message(response="utter_safety_first")
+
         return [
             SlotSet("resolution_status", "escalated"),
             SlotSet("handoff_requested", True),

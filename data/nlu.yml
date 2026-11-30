@@ -66,6 +66,12 @@ nlu:
     - can you check on my order please?
     - track my delivery
     - how long until my items arrive?
+    - my order hasn't arrived yet
+    - my delivery is delayed
+    - the package was supposed to arrive yesterday
+    - my order is running late
+    - why hasn't my parcel shown up?
+    - it's been a week and my order still isn't here
     - update on order [123-456](order_id)
     - has my order been processed?
     - tell me about the delivery of order [741852](order_id)
@@ -127,6 +133,40 @@ nlu:
     - my order was completely smashed in the box
     - the item is not in one piece
     - I think the product was damaged during shipping
+
+- intent: report_safety_issue
+  examples: |
+    - my charger started sparking and smoking
+    - the charger is sparking
+    - sparks came out of the plug
+    - it's sparking when I plug it in
+    - smoke is coming out of the device
+    - the laptop started smoking
+    - my power bank caught fire
+    - the heater caught fire
+    - there's a burning smell coming from it
+    - it smells like burning plastic
+    - the cable melted
+    - the adapter got so hot it melted
+    - it's overheating and too hot to touch
+    - the battery is swollen
+    - the phone battery is bulging
+    - the battery is leaking
+    - the battery exploded
+    - the battery is expanding and pushing the case open
+    - it gave me an electric shock
+    - I got shocked when I touched it
+    - the kettle burned my hand
+    - the blender blade came off and cut me
+    - my child got hurt by the toy
+    - a small part broke off and my kid nearly swallowed it
+    - I had an allergic reaction to the cream
+    - the product gave me a rash
+    - it gives off toxic fumes
+    - I smell gas from the stove you sold me
+    - this product is a fire hazard
+    - this is a safety hazard
+    - the device is dangerous and could hurt someone
 
 - intent: start_return
   examples: |
@@ -355,6 +395,9 @@ nlu:
     - the app is easy to use
     - everything is fine with my product
     - I’m satisfied overall
+    # Slang praise, not a hazard (keeps these out of report_safety_issue)
+    - these headphones are straight fire
+    - honestly the sound quality is fire
 - intent: product_feedback_negative
   examples: |
     - I’m unhappy with my product
@@ -382,6 +425,17 @@ nlu:
     - very poor quality, not what I expected
     - I would not recommend this to anyone
     - completely useless product
+    # Weak performance, not a hazard (keeps these out of report_safety_issue)
+    - the battery doesn't last a full day
+    - the battery runs flat by lunchtime
+    - the heater barely warms the room
+    - the iron never heats up properly
+    - my phone charges really slowly
+    - the charger is too slow
+    - the fan is weak and noisy
+    - battery life is terrible
+    - the battery barely holds a charge
+    - the battery only lasts a few hours
 - intent: product_feedback_mixed
   examples: |
     - I love the design but the battery is awful

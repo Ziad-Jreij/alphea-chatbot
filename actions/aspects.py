@@ -19,6 +19,7 @@ ABSA_ENABLED_INTENTS = {
     "product_feedback_negative",
     "product_feedback_mixed",
     "report_damaged_product",
+    "report_safety_issue",
     "start_return",
     "cancel_order",
     "refund_policy",

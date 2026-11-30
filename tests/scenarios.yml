@@ -25,9 +25,9 @@ scenarios:
     turns: ["I want to talk to a human"]
   - name: out-of-scope request mentioning 'good' (regression)
     turns: ["could you recommend a good TV show?"]
-  # Not recorded yet: "my charger started sparking and smoking" escalates
-  # correctly, but NLU classifies it as nlu_fallback and TED improvises the
-  # escalation instead of a rule, so replay predictions are unstable. Add a
-  # safety-report intent + rule, then record it here.
+  - name: safety report gets safety advice and a human
+    turns: ["my charger started sparking and smoking"]
+  - name: safety report interrupts the return form
+    turns: ["I want to return an item", "the battery is swollen and getting hot"]
   - name: late parcel asks for the order ID without escalating
     turns: ["my parcel is three days late"]

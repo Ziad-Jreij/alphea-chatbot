@@ -6,7 +6,7 @@ from rasa_sdk import Tracker
 from rasa_sdk.events import SlotSet
 from rasa_sdk.executor import CollectingDispatcher
 
-from actions import analysis, common, forms, session
+from actions import analysis, common, forms, risk, session
 
 
 @pytest.fixture(autouse=True)
@@ -178,3 +178,47 @@ def test_every_domain_action_is_registered():
     executor = ActionExecutor()
     executor.register_package("actions")
     assert set(domain["actions"]) == set(executor.actions)
+
+
+# ── safety reports ───────────────────────────────────────────────────────────
+
+def _with_intent(tracker, intent):
+    tracker.latest_message["intent"] = {"name": intent, "confidence": 0.9}
+    return tracker
+
+
+@pytest.mark.parametrize("intent,advice", [("report_safety_issue", True), ("talk_to_human", False)])
+def test_handoff_gives_safety_advice_only_for_safety_reports(intent, advice):
+    dispatcher = CollectingDispatcher()
+    tracker = _with_intent(make_tracker("my charger is sparking"), intent)
+    events = risk.ActionRequestHandoff().run(dispatcher, tracker, {})
+    assert slot_values(events)["handoff_requested"] is True
+    sent = [m.get("response") for m in dispatcher.messages]
+    assert sent == (["utter_safety_first"] if advice else [])
+
+
+def _model_says_low(monkeypatch):
+    monkeypatch.setattr(risk, "_infer_criticality_slots", lambda text, emotion: {
+        "criticality_level": "low", "criticality_score": 0.8, "escalation": "none",
+        "criticality_reason_code": "MODEL", "criticality_explanation": "routine"})
+
+
+def test_safety_report_is_high_whatever_the_model_scored(monkeypatch):
+    _model_says_low(monkeypatch)
+    tracker = _with_intent(make_tracker("the battery is swollen", slots={"handoff_requested": True}),
+                           "report_safety_issue")
+    events = risk.ActionUpdateConversationRisk().run(CollectingDispatcher(), tracker, {})
+    slots = slot_values(events)
+    assert slots["criticality_level"] == "high"
+    assert slots["criticality_reason_code"] == "SAFETY_REPORT"
+    assert slots["conversation_criticality"] == "high"
+    # Already handed off by the rule: no second escalation that would cut the rule short.
+    assert not [e for e in events if e.get("event") == "followup"]
+
+
+def test_other_intents_keep_the_model_score(monkeypatch):
+    _model_says_low(monkeypatch)
+    tracker = _with_intent(make_tracker("where is my order"), "ask_order_status")
+    slots = slot_values(risk.ActionUpdateConversationRisk().run(CollectingDispatcher(), tracker, {}))
+    assert slots["criticality_level"] == "low"
+    assert slots["criticality_reason_code"] == "MODEL"

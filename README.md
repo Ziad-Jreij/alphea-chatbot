@@ -100,7 +100,7 @@ Open the [demo shop](http://localhost:5001/shop.html) and click one of the messa
 | `where is my order ORD-12345` | Looks the order up in the mock order system (also `ORD-98765`, `ORD-55555`, `ORD-77777`) |
 | `I want to return an item` | Runs the return form with order-ID validation |
 | `someone used my credit card without permission` | **Fraud** risk category goes HIGH, and the chat is handed to a human with an explanation |
-| `my charger started sparking and smoking` | **Safety hazard**: escalates even though the tone is calm |
+| `my charger started sparking and smoking` | **Safety report**: tells the customer to stop using it and unplug it, then hands the chat to a human (High, even though the tone is calm) |
 | `I love the design but the battery is awful` | ABSA picks out the *battery* complaint (negative, "awful") and the *design* aspect, and it shows up under Top Customer Complaints |
 | `this is the fourth time I'm writing about this` | Repeated-contact rule raises criticality |
 
@@ -318,7 +318,7 @@ Build from your working tree with `docker compose up -d --build`. See [CONTRIBUT
 - **English only.** There is a single tenant, one bot and one dashboard admin account.
 - Escalation recall on the holdout set is 73%, so some urgent messages are missed (see [Benchmark](#benchmark-and-performance)).
 - ABSA pairs opinions that come after an aspect better than ones before it: in "I love the design", *design* is detected but scored neutral.
-- Safety reports are sometimes classified as `nlu_fallback` and escalate through the dialogue policy rather than a dedicated rule.
+- Safety reports the NLU doesn't recognise (unusual wording such as "the battery is puffed up") still escalate when the criticality model scores them HIGH, but without the safety advice. Slang can trigger the safety flow by mistake ("this phone is hot right now").
 - Pinned to Rasa Open Source 3.6, which requires Python 3.10.
 
 See the [changelog](CHANGELOG.md) for what changed recently. Issues and pull requests are welcome.

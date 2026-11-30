@@ -83,6 +83,21 @@ rules:
     - action: utter_handoff_ack
     - action: action_listen
 
+# A safety hazard (sparks, smoke, burns, shocks...) always goes to a human.
+# action_request_handoff sends utter_safety_first before utter_handoff_ack,
+# and runs before the risk update so the rule isn't cut short by
+# action_escalate_now (see the form interruption rules).
+- rule: Safety report goes to a human
+  steps:
+    - intent: report_safety_issue
+    - action: action_set_primary_intent
+    - action: action_infer_emotion
+    - action: action_request_handoff
+    - action: action_update_conversation_risk
+    - action: action_push_state_to_dashboard
+    - action: utter_handoff_ack
+    - action: action_listen
+
 # --- Fallback and Uncertainty Rules (Consolidated) ---
 - rule: NLU fallback (soft)
   steps:
@@ -203,8 +218,11 @@ rules:
     - action: utter_ask_more_help
 # --- Form Interruption Rules (Examples) ---
 
-# A handoff request always wins over the active form. Context (order_id,
-# emotion tally) is deliberately kept so the human agent sees it.
+# A handoff request or a safety report always wins over the active form.
+# Context (order_id, emotion tally) is deliberately kept so the human agent
+# sees it. action_request_handoff runs before the risk update: once
+# handoff_requested is set, a high score no longer schedules
+# action_escalate_now, which would cut the rule short.
 - rule: Interrupt order_status_form for human handoff
   condition:
     - active_loop: order_status_form
@@ -212,11 +230,12 @@ rules:
     - or:
       - intent: talk_to_human
       - intent: urgent_contact
+      - intent: report_safety_issue
     - action: action_deactivate_loop
     - active_loop: null
     - action: action_infer_emotion
-    - action: action_update_conversation_risk
     - action: action_request_handoff
+    - action: action_update_conversation_risk
     - action: action_push_state_to_dashboard
     - action: utter_handoff_ack
 
@@ -227,11 +246,12 @@ rules:
     - or:
       - intent: talk_to_human
       - intent: urgent_contact
+      - intent: report_safety_issue
     - action: action_deactivate_loop
     - active_loop: null
     - action: action_infer_emotion
-    - action: action_update_conversation_risk
     - action: action_request_handoff
+    - action: action_update_conversation_risk
     - action: action_push_state_to_dashboard
     - action: utter_handoff_ack
 
@@ -242,11 +262,12 @@ rules:
     - or:
       - intent: talk_to_human
       - intent: urgent_contact
+      - intent: report_safety_issue
     - action: action_deactivate_loop
     - active_loop: null
     - action: action_infer_emotion
-    - action: action_update_conversation_risk
     - action: action_request_handoff
+    - action: action_update_conversation_risk
     - action: action_push_state_to_dashboard
     - action: utter_handoff_ack
 
@@ -257,11 +278,12 @@ rules:
     - or:
       - intent: talk_to_human
       - intent: urgent_contact
+      - intent: report_safety_issue
     - action: action_deactivate_loop
     - active_loop: null
     - action: action_infer_emotion
-    - action: action_update_conversation_risk
     - action: action_request_handoff
+    - action: action_update_conversation_risk
     - action: action_push_state_to_dashboard
     - action: utter_handoff_ack
 
@@ -272,11 +294,12 @@ rules:
     - or:
       - intent: talk_to_human
       - intent: urgent_contact
+      - intent: report_safety_issue
     - action: action_deactivate_loop
     - active_loop: null
     - action: action_infer_emotion
-    - action: action_update_conversation_risk
     - action: action_request_handoff
+    - action: action_update_conversation_risk
     - action: action_push_state_to_dashboard
     - action: utter_handoff_ack
 
@@ -287,11 +310,12 @@ rules:
     - or:
       - intent: talk_to_human
       - intent: urgent_contact
+      - intent: report_safety_issue
     - action: action_deactivate_loop
     - active_loop: null
     - action: action_infer_emotion
-    - action: action_update_conversation_risk
     - action: action_request_handoff
+    - action: action_update_conversation_risk
     - action: action_push_state_to_dashboard
     - action: utter_handoff_ack
 
@@ -302,11 +326,12 @@ rules:
     - or:
       - intent: talk_to_human
       - intent: urgent_contact
+      - intent: report_safety_issue
     - action: action_deactivate_loop
     - active_loop: null
     - action: action_infer_emotion
-    - action: action_update_conversation_risk
     - action: action_request_handoff
+    - action: action_update_conversation_risk
     - action: action_push_state_to_dashboard
     - action: utter_handoff_ack
 
@@ -317,11 +342,12 @@ rules:
     - or:
       - intent: talk_to_human
       - intent: urgent_contact
+      - intent: report_safety_issue
     - action: action_deactivate_loop
     - active_loop: null
     - action: action_infer_emotion
-    - action: action_update_conversation_risk
     - action: action_request_handoff
+    - action: action_update_conversation_risk
     - action: action_push_state_to_dashboard
     - action: utter_handoff_ack
 
@@ -332,11 +358,12 @@ rules:
     - or:
       - intent: talk_to_human
       - intent: urgent_contact
+      - intent: report_safety_issue
     - action: action_deactivate_loop
     - active_loop: null
     - action: action_infer_emotion
-    - action: action_update_conversation_risk
     - action: action_request_handoff
+    - action: action_update_conversation_risk
     - action: action_push_state_to_dashboard
     - action: utter_handoff_ack
 
