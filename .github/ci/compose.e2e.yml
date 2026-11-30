@@ -8,3 +8,6 @@ services:
   rasa:
     volumes:
       - ./.ci-cache/huggingface:/app/.cache/huggingface
+  rasa-cache-init:
+    volumes:
+      - ./.ci-cache/huggingface:/app/.cache/huggingface

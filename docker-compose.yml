@@ -108,6 +108,19 @@ services:
       start_interval: 5s
 
   # ── Rasa Dialog Server ──────────────────────────────────────────────────────
+  # One-shot fix-up before Rasa starts. Training as the host user (the
+  # documented `docker compose run --user "$(id -u):0" rasa train`) or an older
+  # version can leave the Hugging Face cache owned by another user; Rasa runs
+  # as uid 1001 and fails to load the model ("Permission denied: .../hub/...")
+  # as soon as it needs to add a file to the cache.
+  rasa-cache-init:
+    image: alpine:3.20
+    user: root
+    command: ["chown", "-R", "1001:0", "/app/.cache/huggingface"]
+    volumes:
+      - rasa_hf_cache:/app/.cache/huggingface
+    restart: "no"
+
   rasa:
     # Pre-built image from the latest release (docker compose pull); falls back
     # to building docker/Dockerfile.rasa locally when the image isn't available.
@@ -126,6 +139,8 @@ services:
       DB_USER:     ${DB_USER:-chatbot}
       DB_PASSWORD: ${DB_PASSWORD:-chatbot}
       RASA_ACTION_ENDPOINT: http://rasa-actions:5055/webhook
+      # Read by the health check below.
+      RASA_AUTH_TOKEN: ${RASA_AUTH_TOKEN:?RASA_AUTH_TOKEN must be set in .env (run scripts/setup.sh)}
     # The HTTP API (/conversations, /model, ...) requires ?token=RASA_AUTH_TOKEN.
     # Chat channels (socket.io, /webhooks/rest) are unaffected by the token.
     command:
@@ -138,6 +153,8 @@ services:
       - --port
       - "5005"
     depends_on:
+      rasa-cache-init:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       rasa-actions:
@@ -147,12 +164,16 @@ services:
     volumes:
       - ./models:/app/models
       - rasa_hf_cache:/app/.cache/huggingface
+    # Healthy only once a model is loaded: /status answers 409 "No agent
+    # loaded" otherwise, while the server itself is up. The long start period
+    # covers the first start's ~440 MB BERT download; the first successful
+    # check ends it.
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5005/version')"]
+      test: ["CMD", "python", "-c", "import os, urllib.request; urllib.request.urlopen('http://localhost:5005/status?token=' + os.environ['RASA_AUTH_TOKEN'])"]
       interval: 15s
       timeout: 5s
       retries: 5
-      start_period: 30s
+      start_period: 600s
 
   # ── Prometheus ──────────────────────────────────────────────────────────────
   prometheus:
