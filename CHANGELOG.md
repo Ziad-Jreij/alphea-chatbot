@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.0.3] — 2026-11-30
+
+### Added
+- End-to-end test in CI (`tests/e2e`): builds the whole stack and plays the demo shop's six scenarios over Socket.IO, like the chat widget. It checks each reply, that the criticality the dashboard records matches the scenario's Low / Medium / High tag, that only High hands off to a human, and that the APIs reject unauthenticated requests. The scenarios are read from `webchat/shop.html`, so the page and the test can't drift.
+
+### Changed
+- The dashboard shows the six business emotion categories (Frustrated, Anxious, Disappointed, Satisfied, Confused, Neutral) instead of raw model labels. The raw label and its confidence are still shown as "Model output". A positive category on a high-risk message is shown as Neutral, because the model reads some hazard reports as positive ("My charger started sparking and smoking" → excitement, 91%).
+
+### Fixed
+- On a fresh database, the two dashboard workers no longer race to create the sessions table. Postgres logged a duplicate-key error on every first start.
+- Dataset CSV files written by the action server are owned by the user who owns `datasets/`, not by root. Files written by older versions are repaired on their next write.
+
 ## [1.0.2] — 2026-11-22
 
 ### Security
