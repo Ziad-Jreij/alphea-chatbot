@@ -11,6 +11,10 @@
 Alphea is an open-source e-commerce support bot built on [Rasa](https://rasa.com/). Every customer message goes through three AI models: **emotion detection**, **zero-shot criticality scoring** and **aspect-based sentiment analysis**. Together they decide, with a written reason, when a conversation should go to a human agent. A live agent dashboard shows every conversation as it happens, and two analytics datasets build up automatically.
 
 <p align="center">
+  <img src="docs/images/demo.gif" alt="A customer clicks &quot;My charger started sparking and smoking&quot; in the demo shop. Alphea tells them to stop using it and unplug it, then hands the chat to a human. On the agent dashboard the conversation appears at the top, marked Escalate Now, with the emotion shown as Neutral." width="100%">
+</p>
+
+<p align="center">
   <img src="docs/images/shop.png" alt="The Alphea demo shop: a customer reports unauthorized card charges and Alphea hands the chat to a human agent" width="49%">
   <img src="docs/images/dashboard.png" alt="Manager overview: conversations, escalations, top complaints by aspect and emotion distribution" width="49%">
 </p>
