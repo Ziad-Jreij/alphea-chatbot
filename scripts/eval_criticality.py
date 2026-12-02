@@ -20,7 +20,7 @@ Usage (inside the rasa-actions image, models cached in the hf_cache volume):
     python scripts/eval_criticality.py --models deberta-base --modes pipeline --show-errors
     python scripts/eval_criticality.py --strategies risk urgency  # compare strategies
     python scripts/eval_criticality.py --split holdout            # final reporting only
-    python scripts/eval_criticality.py --source thesis            # original 40 cases only
+    python scripts/eval_criticality.py --source original          # original 40 cases only
 """
 
 import argparse
@@ -222,7 +222,7 @@ def main():
     parser.add_argument("--modes", nargs="+", default=["raw", "pipeline"], choices=["raw", "pipeline"])
     parser.add_argument("--strategies", nargs="+", default=["risk"], choices=["risk", "urgency"])
     parser.add_argument("--split", default="dev", choices=["dev", "holdout", "all"])
-    parser.add_argument("--source", default="all", choices=["all", "thesis", "draft"])
+    parser.add_argument("--source", default="all", choices=["all", "original", "draft"])
     parser.add_argument("--no-emotion", action="store_true",
                         help="pipeline mode without the emotion prior (skips the emotion model)")
     parser.add_argument("--show-errors", action="store_true")

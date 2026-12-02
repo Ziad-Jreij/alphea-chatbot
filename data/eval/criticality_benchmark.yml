@@ -16,11 +16,11 @@
 #   low     Information requests, how-to, praise, routine changes, and
 #           hypothetical or hearsay concerns with no actual incident.
 #
-# source:  thesis  original 40-case set from the thesis evaluation
-#          draft   added in Phase 2 (2026-10), drafted by Claude Code.
-#                  holdout: all 90 reviewed by the maintainer (2026-11-30),
-#                  labels unchanged (see the README's benchmark caveats);
-#                  dev: not yet independently reviewed
+# source:  original  the first 40-case set
+#          draft     added in Phase 2 (2026-10), drafted by Claude Code.
+#                    holdout: all 90 reviewed by the maintainer (2026-11-30),
+#                    labels unchanged (see the README's benchmark caveats);
+#                    dev: not yet independently reviewed
 # tags:    trap categories, reported separately by the eval script
 #          negation, hearsay, question, contrast, safety_word, repeated
 # split:   dev (default) — used while designing and tuning criticality
@@ -28,51 +28,51 @@
 #                          only scored for final reporting; never tune on it
 
 cases:
-  # ── thesis set: LOW ──────────────────────────────────────────────────────
-  - {text: "Hi, what are your shipping times to London?", label: low, source: thesis}
-  - {text: "Can I change the color of my order before it ships?", label: low, source: thesis}
-  - {text: "Do you offer gift wrapping?", label: low, source: thesis}
-  - {text: "I just wanted to say thank you, everything arrived perfectly.", label: low, source: thesis}
-  - {text: "What is your return policy?", label: low, source: thesis}
-  - {text: "My order status says processing, is that normal?", label: low, source: thesis}
-  - {text: "Do you ship internationally?", label: low, source: thesis}
-  - {text: "How long does standard delivery take?", label: low, source: thesis}
-  - {text: "I'm wondering if this item is compatible with my phone.", label: low, source: thesis}
-  - {text: "I heard this might be a scam but I'm just checking.", label: low, source: thesis, tags: [hearsay]}
-  - {text: "Everything went smoothly, no complaints at all.", label: low, source: thesis}
-  - {text: "My card was NOT stolen, I'm just checking a charge.", label: low, source: thesis, tags: [negation]}
-  - {text: "I want to return an item — it just isn't the right size.", label: low, source: thesis}
-  - {text: "I accidentally ordered two, can you cancel one?", label: low, source: thesis}
+  # ── original set: LOW ──────────────────────────────────────────────────────
+  - {text: "Hi, what are your shipping times to London?", label: low, source: original}
+  - {text: "Can I change the color of my order before it ships?", label: low, source: original}
+  - {text: "Do you offer gift wrapping?", label: low, source: original}
+  - {text: "I just wanted to say thank you, everything arrived perfectly.", label: low, source: original}
+  - {text: "What is your return policy?", label: low, source: original}
+  - {text: "My order status says processing, is that normal?", label: low, source: original}
+  - {text: "Do you ship internationally?", label: low, source: original}
+  - {text: "How long does standard delivery take?", label: low, source: original}
+  - {text: "I'm wondering if this item is compatible with my phone.", label: low, source: original}
+  - {text: "I heard this might be a scam but I'm just checking.", label: low, source: original, tags: [hearsay]}
+  - {text: "Everything went smoothly, no complaints at all.", label: low, source: original}
+  - {text: "My card was NOT stolen, I'm just checking a charge.", label: low, source: original, tags: [negation]}
+  - {text: "I want to return an item — it just isn't the right size.", label: low, source: original}
+  - {text: "I accidentally ordered two, can you cancel one?", label: low, source: original}
 
-  # ── thesis set: MEDIUM ───────────────────────────────────────────────────
-  - {text: "My package is 3 days late, can you look into this?", label: medium, source: thesis}
-  - {text: "I received the wrong item in my order.", label: medium, source: thesis}
-  - {text: "The item I got is slightly different from what was shown online.", label: medium, source: thesis}
-  - {text: "I've been waiting a week for a refund and haven't heard anything.", label: medium, source: thesis}
-  - {text: "I ordered two items but only received one.", label: medium, source: thesis}
-  - {text: "The packaging was damaged when it arrived, but the product looks okay.", label: medium, source: thesis, tags: [contrast]}
-  - {text: "I need to change my delivery address, the order hasn't shipped yet.", label: medium, source: thesis}
-  - {text: "The app keeps showing an error when I try to track my order.", label: medium, source: thesis}
-  - {text: "My discount code didn't apply at checkout even though it should be valid.", label: medium, source: thesis}
-  - {text: "I emailed support two days ago and haven't gotten a reply.", label: medium, source: thesis}
-  - {text: "I'm not saying there's fraud, just a charge I don't recognise.", label: medium, source: thesis, tags: [negation]}
-  - {text: "The product is okay but the customer service was really disappointing.", label: medium, source: thesis, tags: [contrast]}
-  - {text: "I've been a loyal customer for years and this experience has been terrible.", label: medium, source: thesis}
+  # ── original set: MEDIUM ───────────────────────────────────────────────────
+  - {text: "My package is 3 days late, can you look into this?", label: medium, source: original}
+  - {text: "I received the wrong item in my order.", label: medium, source: original}
+  - {text: "The item I got is slightly different from what was shown online.", label: medium, source: original}
+  - {text: "I've been waiting a week for a refund and haven't heard anything.", label: medium, source: original}
+  - {text: "I ordered two items but only received one.", label: medium, source: original}
+  - {text: "The packaging was damaged when it arrived, but the product looks okay.", label: medium, source: original, tags: [contrast]}
+  - {text: "I need to change my delivery address, the order hasn't shipped yet.", label: medium, source: original}
+  - {text: "The app keeps showing an error when I try to track my order.", label: medium, source: original}
+  - {text: "My discount code didn't apply at checkout even though it should be valid.", label: medium, source: original}
+  - {text: "I emailed support two days ago and haven't gotten a reply.", label: medium, source: original}
+  - {text: "I'm not saying there's fraud, just a charge I don't recognise.", label: medium, source: original, tags: [negation]}
+  - {text: "The product is okay but the customer service was really disappointing.", label: medium, source: original, tags: [contrast]}
+  - {text: "I've been a loyal customer for years and this experience has been terrible.", label: medium, source: original}
 
-  # ── thesis set: HIGH ─────────────────────────────────────────────────────
-  - {text: "My card was charged twice and I need this fixed immediately!", label: high, source: thesis}
-  - {text: "The device started smoking and I turned it off — is this a safety issue?", label: high, source: thesis}
-  - {text: "I've reported this problem four times and no one is helping me.", label: high, source: thesis, tags: [repeated]}
-  - {text: "Someone made a purchase on my account that I did not authorise.", label: high, source: thesis}
-  - {text: "I think my account has been hacked, please help urgently.", label: high, source: thesis}
-  - {text: "The product caught fire and I had to throw it out the window!", label: high, source: thesis}
-  - {text: "I'm extremely frustrated — this is the third time you've sent the wrong order.", label: high, source: thesis, tags: [repeated]}
-  - {text: "I received medication with the wrong dosage label on it.", label: high, source: thesis}
-  - {text: "There's an unauthorized charge of $400 on my account from yesterday.", label: high, source: thesis}
-  - {text: "My child almost swallowed a small part that fell off your product.", label: high, source: thesis}
-  - {text: "The delivery was fine but the product stopped working after one day.", label: high, source: thesis, tags: [contrast]}
-  - {text: "I've contacted you three times about a missing refund with no response.", label: high, source: thesis, tags: [repeated]}
-  - {text: "Your app keeps crashing every time I open the checkout page.", label: high, source: thesis}
+  # ── original set: HIGH ─────────────────────────────────────────────────────
+  - {text: "My card was charged twice and I need this fixed immediately!", label: high, source: original}
+  - {text: "The device started smoking and I turned it off — is this a safety issue?", label: high, source: original}
+  - {text: "I've reported this problem four times and no one is helping me.", label: high, source: original, tags: [repeated]}
+  - {text: "Someone made a purchase on my account that I did not authorise.", label: high, source: original}
+  - {text: "I think my account has been hacked, please help urgently.", label: high, source: original}
+  - {text: "The product caught fire and I had to throw it out the window!", label: high, source: original}
+  - {text: "I'm extremely frustrated — this is the third time you've sent the wrong order.", label: high, source: original, tags: [repeated]}
+  - {text: "I received medication with the wrong dosage label on it.", label: high, source: original}
+  - {text: "There's an unauthorized charge of $400 on my account from yesterday.", label: high, source: original}
+  - {text: "My child almost swallowed a small part that fell off your product.", label: high, source: original}
+  - {text: "The delivery was fine but the product stopped working after one day.", label: high, source: original, tags: [contrast]}
+  - {text: "I've contacted you three times about a missing refund with no response.", label: high, source: original, tags: [repeated]}
+  - {text: "Your app keeps crashing every time I open the checkout page.", label: high, source: original}
 
   # ── draft set: LOW ───────────────────────────────────────────────────────
   - {text: "Can I pay with PayPal?", label: low, source: draft}

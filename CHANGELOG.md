@@ -50,7 +50,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ## [1.0.1] — 2026-11-22
 
 ### Changed
-- The three demo themes from the thesis (shop, bank, SaaS portal) are replaced by one realistic demo shop, `webchat/shop.html`. It has product cards, a cart, one-click test scenarios for the assistant, the demo order numbers, and a link to the agent dashboard. It works on mobile.
+- The three original demo themes (shop, bank, SaaS portal) are replaced by one realistic demo shop, `webchat/shop.html`. It has product cards, a cart, one-click test scenarios for the assistant, the demo order numbers, and a link to the agent dashboard. It works on mobile.
 - Fixed a lowercase "i" in a bot reply.
 
 ## [1.0.0] — 2026-11-22: first public release
@@ -89,5 +89,5 @@ All notable changes to this project are documented here. The format follows [Kee
 - Docker Compose stack, PostgreSQL tracker store and session table, JWT-protected dashboard, Prometheus and Grafana.
 - DeBERTa-v3 zero-shot criticality model, optional GPU support.
 
-## 2025-11 to 2025-12: Thesis version
+## 2025-11 to 2025-12: First version
 - Rasa e-commerce support bot with emotion detection (GoEmotions), criticality scoring and escalation, aspect-based sentiment analysis, conversation feedback, an agent dashboard, and two automatically generated analytics datasets.

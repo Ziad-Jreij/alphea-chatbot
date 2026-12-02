@@ -51,7 +51,7 @@ Most support bots stop at intent recognition or a single sentiment score. Alphea
 - **A real-time agent dashboard** with a manager overview, live session monitoring and CSV export.
 - **Measured.** A 334-case benchmark with a held-out split, unit tests, recorded dialogue tests and CI.
 
-It started as a university thesis project and has since been hardened for real use: Docker, PostgreSQL, authentication, monitoring, tests and CI.
+It is built for real use: Docker, PostgreSQL, authentication, monitoring, tests and CI.
 
 ---
 
@@ -186,7 +186,7 @@ Holdout results, production pipeline, CPU:
 
 Known misses on the holdout include a broken carbon-monoxide detector, a gas smell after an installation, a phishing request for a card PIN and a chargeback threat. **Treat escalation as decision support for agents, not as a safety system.**
 
-Caveats: the holdout set has been re-scored after two category changes, both made in response to *live-testing* failures, not holdout errors: plain return requests were being escalated (October 2026), and then scored medium instead of low (v1.0.2, which left the holdout numbers unchanged). 294 of the 334 labels were drafted by Claude Code in October 2026 (`source: draft`). The maintainer reviewed the 90 holdout labels in November 2026: 73 matched their judgement, and on 17 (a missing item, late or misrouted deliveries, a sync fault, an unexpected fee) they leaned towards high. Those 17 stay medium, because the rubric reserves high for safety, fraud, privacy, legal and severe harm. Teams that want every unresolved service failure to reach an agent should treat medium as an escalation level too. The 204 dev labels have not been independently reviewed. On the original 40-message thesis set, the original urgency strategy scores 60% raw, matching the thesis result.
+Caveats: the holdout set has been re-scored after two category changes, both made in response to *live-testing* failures, not holdout errors: plain return requests were being escalated (October 2026), and then scored medium instead of low (v1.0.2, which left the holdout numbers unchanged). 294 of the 334 labels were drafted by Claude Code in October 2026 (`source: draft`). The maintainer reviewed the 90 holdout labels in November 2026: 73 matched their judgement, and on 17 (a missing item, late or misrouted deliveries, a sync fault, an unexpected fee) they leaned towards high. Those 17 stay medium, because the rubric reserves high for safety, fraud, privacy, legal and severe harm. Teams that want every unresolved service failure to reach an agent should treat medium as an escalation level too. The 204 dev labels have not been independently reviewed. On the original 40-message set (`source: original`), the original urgency strategy scores 60% raw, matching its first evaluation.
 
 Reproduce it (use the dev split for tuning and the holdout split for reporting):
 

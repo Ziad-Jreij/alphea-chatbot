@@ -5,8 +5,7 @@ abstract: >-
   A Rasa-based customer service chatbot that combines emotion detection,
   zero-shot criticality scoring and aspect-based sentiment analysis to decide
   when a conversation should be escalated to a human agent, with an agent
-  dashboard and automatically generated analytics datasets. Originally
-  developed as a university thesis project.
+  dashboard and automatically generated analytics datasets.
 type: software
 authors:
   - given-names: Ziad
