@@ -332,7 +332,7 @@ See the [changelog](CHANGELOG.md) for what changed recently. Issues and pull req
 
 ## Acknowledgements
 
-Alphea started as a university thesis project by Ziad Jreij. It builds on:
+Alphea builds on these open-source projects and models:
 
 | Component | Used for | License |
 |---|---|---|
