@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.1.2] — 2026-12-04
 
 ### Security
 - `DB_PASSWORD` is required: Docker Compose no longer falls back to the password `chatbot`, and the dashboard no longer has a built-in `DATABASE_URL`. `scripts/setup.sh` generates the password; for a Postgres volume created by an older version without one, it keeps `chatbot` so the stack isn't locked out.
