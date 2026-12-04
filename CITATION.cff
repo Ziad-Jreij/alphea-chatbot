@@ -2,23 +2,36 @@ cff-version: 1.2.0
 message: "If you use Alphea in research or build on it, please cite it as below."
 title: "Alphea: an emotion- and risk-aware customer service chatbot"
 abstract: >-
-  A Rasa-based customer service chatbot that combines emotion detection,
-  zero-shot criticality scoring and aspect-based sentiment analysis to decide
-  when a conversation should be escalated to a human agent, with an agent
-  dashboard and automatically generated analytics datasets.
+  An open-source, self-hosted, human-in-the-loop customer service chatbot built
+  on Rasa. It combines emotion detection (GoEmotions), zero-shot risk scoring
+  with DeBERTa and aspect-based sentiment analysis to decide, with a written
+  reason, when a conversation should be handed off to a human agent. It
+  includes a live agent dashboard, automatically generated analytics datasets
+  and a 334-case escalation benchmark with a held-out split. No large language
+  model or external API is required.
 type: software
 authors:
   - given-names: Ziad
     family-names: Jreij
 repository-code: "https://github.com/Ziad-Jreij/alphea-chatbot"
+url: "https://github.com/Ziad-Jreij/alphea-chatbot"
 license: MIT
 version: 1.1.1
 date-released: "2026-12-01"
 keywords:
   - chatbot
   - customer service
+  - customer support
+  - human-in-the-loop
+  - human handoff
+  - escalation
   - rasa
+  - conversational AI
   - emotion detection
+  - GoEmotions
+  - sentiment analysis
   - aspect-based sentiment analysis
   - zero-shot classification
-  - escalation
+  - DeBERTa
+  - risk detection
+  - e-commerce

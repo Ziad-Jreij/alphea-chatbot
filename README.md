@@ -1,4 +1,4 @@
-# Alphea
+# Alphea: open-source customer support chatbot with human handoff
 
 **An emotion- and risk-aware customer service chatbot that knows when to bring in a human.**
 
@@ -8,7 +8,9 @@
 ![Rasa 3.6](https://img.shields.io/badge/rasa-3.6-5a17ee.svg)
 ![Docker Compose](https://img.shields.io/badge/run%20with-docker%20compose-2496ed.svg)
 
-Alphea is an open-source e-commerce support bot built on [Rasa](https://rasa.com/). Every customer message goes through three AI models: **emotion detection**, **zero-shot criticality scoring** and **aspect-based sentiment analysis**. Together they decide, with a written reason, when a conversation should go to a human agent. A live agent dashboard shows every conversation as it happens, and two analytics datasets build up automatically.
+Alphea is a self-hosted, human-in-the-loop customer service chatbot for e-commerce, built on [Rasa](https://rasa.com/). Every customer message goes through three AI models: **emotion detection** (GoEmotions), **zero-shot risk scoring** (DeBERTa) and **aspect-based sentiment analysis**. Together they decide, with a written reason, when a conversation should go to a human agent, even when the customer sounds calm. A live agent dashboard shows every conversation as it happens, and two analytics datasets build up automatically.
+
+**No LLM and no API keys:** four small transformer models run on your own CPU or GPU, so there is no per-message cost and conversations stay on your servers. Alphea is MIT-licensed and also works as a complete Rasa 3.6 example of human handoff, custom actions with Hugging Face models, and a Docker Compose deployment.
 
 <p align="center">
   <img src="docs/images/demo.gif" alt="A customer clicks &quot;My charger started sparking and smoking&quot; in the demo shop. Alphea tells them to stop using it and unplug it, then hands the chat to a human. On the agent dashboard the conversation appears at the top, marked Escalate Now, with the emotion shown as Neutral." width="100%">
@@ -24,6 +26,7 @@ Alphea is an open-source e-commerce support bot built on [Rasa](https://rasa.com
 ## Contents
 
 - [Why Alphea](#why-alphea)
+- [How Alphea compares](#how-alphea-compares)
 - [Quick start](#quick-start)
 - [Things to try](#things-to-try)
 - [Architecture](#architecture)
@@ -36,6 +39,7 @@ Alphea is an open-source e-commerce support bot built on [Rasa](https://rasa.com
 - [Development](#development)
 - [Troubleshooting](#troubleshooting)
 - [Known limitations](#known-limitations)
+- [FAQ](#faq)
 - [Acknowledgements](#acknowledgements) · [License](#license)
 
 ---
@@ -44,14 +48,29 @@ Alphea is an open-source e-commerce support bot built on [Rasa](https://rasa.com
 
 Most support bots stop at intent recognition or a single sentiment score. Alphea combines **emotion awareness, criticality assessment, escalation logic and aspect-level analysis** in real time:
 
+- **An escalation guardrail for AI customer service.** It detects which conversations need a human agent and hands them off with the context, so the customer doesn't have to repeat everything.
 - **Criticality independent of emotion.** "I think someone stole my credit card" is emotionally calm but highly critical. Seven risk categories (safety, injury, fraud, account takeover, privacy, medical, legal) are scored independently on every message.
 - **Explainable escalation.** Every decision comes with a reason code and a one-sentence explanation an agent can read.
-- **Fine-grained emotion** (GoEmotions) smoothed over the conversation, so one ambiguous message doesn't flip the reading.
+- **Fine-grained emotion** (GoEmotions) smoothed over the conversation, so frustrated or anxious customers are spotted without one ambiguous message flipping the reading.
 - **Aspect-level sentiment.** "Love the design, but the battery is awful" is broken down by aspect, so managers see which parts of the product draw complaints.
 - **A real-time agent dashboard** with a manager overview, live session monitoring and CSV export.
 - **Measured.** A 334-case benchmark with a held-out split, unit tests, recorded dialogue tests and CI.
 
 It is built for real use: Docker, PostgreSQL, authentication, monitoring, tests and CI.
+
+---
+
+## How Alphea compares
+
+| | Intent-only bot | Handoff on a sentiment threshold | Hosted LLM support agent | **Alphea** |
+|---|---|---|---|---|
+| Catches calm but critical messages ("someone stole my card") | No | No | Usually | **Yes** |
+| Gives a reason for each escalation | No | Partly | Depends on the prompt | **Reason code and one sentence** |
+| Runs fully self-hosted, no API keys | Yes | Yes | No | **Yes** |
+| Cost per message | None | None | API fee | **None** |
+| Published escalation benchmark | Rarely | Rarely | Rarely | **334 cases, held-out split** |
+
+Alphea doesn't generate free-form answers: replies come from the dialogue you define in Rasa, which keeps them predictable. Its models decide *who* should answer, the bot or a human.
 
 ---
 
@@ -221,8 +240,9 @@ Everything is configured through `.env`. `scripts/setup.sh` creates it from [`.e
 | `JWT_SECRET_KEY`, `DASHBOARD_INGEST_TOKEN`, `RASA_AUTH_TOKEN` | _(required, generated)_ | Random secrets of at least 32 characters. Services refuse to start without them. |
 | `DASHBOARD_USERNAME` / `DASHBOARD_PASSWORD` | `admin` / _(required, generated)_ | Dashboard login. The password must be at least 12 characters and not a default. |
 | `GRAFANA_PASSWORD` | _(required, generated)_ | Grafana admin password |
-| `DB_PASSWORD` | _(generated)_ | Postgres password. It is only read when the database volume is first created. |
-| `CORS_ORIGINS`, `RASA_CORS_ORIGINS` | `*` | Allowed origins for the dashboard API and the chat socket. Set them to your domain in production. |
+| `DB_PASSWORD` | _(required, generated)_ | Postgres password. It is only read when the database volume is first created. |
+| `CORS_ORIGINS`, `RASA_CORS_ORIGINS` | `*` | Allowed origins for the dashboard API and the chat socket. Set them to your domain in production; the dashboard logs a warning while they are `*`. |
+| `METRICS_TOKEN` | _(empty)_ | Optional bearer token for the dashboard's `/metrics` endpoint. |
 | `TRUSTED_PROXY_COUNT` | `0` | Number of reverse proxies in front of the dashboard. `X-Forwarded-For` is trusted only when this is above 0. |
 | `ALPHEA_VERSION` | `latest` | Tag of the pre-built images to pull. |
 | `GPU_ENABLED` | `auto` | `auto`, `true` (fail without a GPU) or `false` |
@@ -327,6 +347,34 @@ Build from your working tree with `docker compose up -d --build`. See [CONTRIBUT
 - Pinned to Rasa Open Source 3.6, which requires Python 3.10.
 
 See the [changelog](CHANGELOG.md) for what changed recently. Issues and pull requests are welcome.
+
+---
+
+## FAQ
+
+### What is Alphea?
+An open-source customer support chatbot for online shops. It answers routine questions (order status, returns, damaged products, address changes), detects emotion and risk in every message, and hands the conversation to a human agent when it needs one. Agents and managers follow every conversation on a live dashboard.
+
+### Does Alphea use an LLM or need an OpenAI API key?
+No. It runs four small transformer models locally: BERT for intents, DistilBERT for emotion, DeBERTa-v3 for zero-shot risk detection and MiniLM for aspect sentiment. The models are downloaded from Hugging Face on the first start. After that, no conversation data leaves your servers, and there is no per-message fee.
+
+### How does it decide when to hand a chat to a human?
+Each message is scored for seven risk categories (safety, injury, fraud, account takeover, privacy, medical, legal) by a DeBERTa zero-shot classifier, with keyword and regex guardrails and an emotion prior. A conversation-level score combines the turns. When it reaches High, or the customer asks for a person, the chat goes to a human agent with a reason code and a one-sentence explanation. See [AI components](#ai-components).
+
+### How accurate is the escalation?
+On a 90-message held-out set: 87.8% accuracy and 73.3% recall on high-risk messages, with 1 false alarm out of 30 low-risk messages. Some urgent messages are missed, so treat escalation as decision support for agents, not as a safety system. See [Benchmark and performance](#benchmark-and-performance).
+
+### Can it run without a GPU?
+Yes. On a CPU, risk scoring takes about 200 ms per message. You need Docker, about 8 GB of RAM and 10 GB of disk. A GPU brings that to about 30–50 ms.
+
+### Can I connect it to my own store or order system?
+Yes. Set `ORDER_PROVIDER=rest` to use any REST API that follows the [expected endpoints](#plugging-in-a-real-order-system), or subclass `OrderProvider` for Shopify, WooCommerce or another backend.
+
+### What languages does it support?
+English only, for now.
+
+### Can I use it commercially?
+Yes. Alphea is MIT-licensed, and the models and libraries it builds on are under MIT or Apache-2.0 (see [Acknowledgements](#acknowledgements)).
 
 ---
 

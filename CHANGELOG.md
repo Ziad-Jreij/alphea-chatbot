@@ -2,6 +2,21 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Security
+- `DB_PASSWORD` is required: Docker Compose no longer falls back to the password `chatbot`, and the dashboard no longer has a built-in `DATABASE_URL`. `scripts/setup.sh` generates the password; for a Postgres volume created by an older version without one, it keeps `chatbot` so the stack isn't locked out.
+- `scripts/setup.sh` checks the downloaded model against the SHA-256 that releases now publish (`alphea-model.tar.gz.sha256`), and deletes it on a mismatch.
+- `/metrics` on the dashboard is rate-limited, counts sessions in SQL instead of loading the whole table, and can require a bearer token (`METRICS_TOKEN`).
+- The dashboard logs a warning at startup while `CORS_ORIGINS` is `*`, and `setup.sh` points it out.
+- Failed logins no longer log the submitted username, which sometimes holds a mistyped password.
+- The dashboard's HTML escaping also escapes quotes.
+- `.gitignore` covers `.env.*`, everything generated in `datasets/` and SQLite files; `.dockerignore` keeps models, datasets and local caches out of the build context; the CI workflow's token is read-only.
+- SECURITY.md: CORS first in the deployment checklist, forward only the chat paths on port 5005, and the new `METRICS_TOKEN`.
+
+### Changed
+- README: FAQ and "How Alphea compares" sections. Project metadata in `pyproject.toml` and more keywords in `CITATION.cff`.
+
 ## [1.1.1] — 2026-12-01
 
 ### Fixed

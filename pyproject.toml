@@ -1,3 +1,38 @@
+# Project metadata, for people and tools that read it. Alphea is deployed with
+# Docker Compose (see README.md), not installed with pip. Keep the version in
+# step with CITATION.cff (tests/unit/test_metadata.py checks it).
+[project]
+name = "alphea-chatbot"
+version = "1.1.1"
+description = "Open-source, self-hosted customer support chatbot (Rasa) with emotion detection, DeBERTa zero-shot risk scoring and human handoff to an agent dashboard."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10,<3.11"
+authors = [{ name = "Ziad Jreij" }]
+keywords = [
+    "chatbot", "customer-service", "customer-support", "human-in-the-loop",
+    "human-handoff", "escalation", "rasa", "conversational-ai",
+    "emotion-detection", "goemotions", "sentiment-analysis",
+    "aspect-based-sentiment-analysis", "zero-shot-classification", "deberta",
+    "risk-detection", "e-commerce",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Natural Language :: English",
+    "Programming Language :: Python :: 3.10",
+    "Topic :: Communications :: Chat",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.urls]
+Homepage = "https://github.com/Ziad-Jreij/alphea-chatbot"
+Repository = "https://github.com/Ziad-Jreij/alphea-chatbot"
+Issues = "https://github.com/Ziad-Jreij/alphea-chatbot/issues"
+Changelog = "https://github.com/Ziad-Jreij/alphea-chatbot/blob/main/CHANGELOG.md"
+
 [tool.pytest.ini_options]
 testpaths = ["tests/unit"]
 addopts = "-p no:cacheprovider"
