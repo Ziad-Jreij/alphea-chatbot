@@ -15,7 +15,7 @@ from flask_cors import CORS
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from werkzeug.middleware.proxy_fix import ProxyFix
-from sqlalchemy import create_engine, Column, String, DateTime, JSON, text
+from sqlalchemy import create_engine, Column, String, DateTime, JSON, text, func
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
@@ -43,11 +43,13 @@ if _PROMETHEUS:
     _SESS_ESC    = Gauge("alphea_sessions_escalated",  "Escalated sessions")
 
 # ── Config ────────────────────────────────────────────────────────────────────
-DATABASE_URL  = os.environ.get("DATABASE_URL", "postgresql://chatbot:chatbot@localhost:5432/chatbot")
+DATABASE_URL  = os.environ.get("DATABASE_URL", "")
 JWT_SECRET    = os.environ.get("JWT_SECRET_KEY", "")
 ADMIN_USER    = os.environ.get("DASHBOARD_USERNAME", "admin")
 ADMIN_PASS    = os.environ.get("DASHBOARD_PASSWORD", "")
 INGEST_TOKEN  = os.environ.get("DASHBOARD_INGEST_TOKEN", "")
+# Optional. When set, /metrics requires "Authorization: Bearer <METRICS_TOKEN>".
+METRICS_TOKEN = os.environ.get("METRICS_TOKEN", "")
 CORS_ORIGINS  = os.environ.get("CORS_ORIGINS", "*").split(",")
 PORT          = int(os.environ.get("DASHBOARD_PORT", "5001"))
 # Number of reverse proxies in front of the app whose X-Forwarded-For we trust.
@@ -70,6 +72,10 @@ def _check_secrets() -> None:
         problems.append("DASHBOARD_PASSWORD must be set to a non-default value of at least 12 characters")
     if INGEST_TOKEN in _PLACEHOLDER_SECRETS or len(INGEST_TOKEN) < 32:
         problems.append("DASHBOARD_INGEST_TOKEN must be a random string of at least 32 characters")
+    if METRICS_TOKEN and len(METRICS_TOKEN) < 32:
+        problems.append("METRICS_TOKEN, when set, must be a random string of at least 32 characters")
+    if not DATABASE_URL:
+        problems.append("DATABASE_URL must be set (docker-compose.yml sets it from DB_PASSWORD)")
     if problems:
         raise RuntimeError(
             "Insecure dashboard configuration:\n  - " + "\n  - ".join(problems)
@@ -77,6 +83,10 @@ def _check_secrets() -> None:
         )
 
 _check_secrets()
+
+if "*" in CORS_ORIGINS:
+    log.warning("cors_allows_any_origin",
+                hint="CORS_ORIGINS is '*'. Set it to your dashboard's origin before exposing it; see SECURITY.md")
 
 # ── Database ──────────────────────────────────────────────────────────────────
 engine = create_engine(DATABASE_URL, pool_pre_ping=True)
@@ -202,20 +212,29 @@ def health():
 
 
 @app.route("/metrics", methods=["GET"])
+@limiter.limit("30 per minute")
 def metrics():
-    """Prometheus scrape endpoint — unauthenticated (scraped by internal Prometheus)."""
+    """Prometheus scrape endpoint.
+
+    Open by default so the bundled Prometheus can scrape it; set METRICS_TOKEN
+    to require a bearer token. Rate-limited, and the session gauges are counted
+    in SQL, so repeated requests can't make it load the whole table.
+    """
+    if METRICS_TOKEN:
+        auth = request.headers.get("Authorization", "")
+        if not _safe_equals(auth[7:] if auth.startswith("Bearer ") else None, METRICS_TOKEN):
+            return jsonify({"error": "invalid metrics token"}), 401
     if not _PROMETHEUS:
         return jsonify({"error": "prometheus_client not installed"}), 501
 
     try:
         with get_db() as db:
-            records = db.query(ChatSession).all()
-            _SESS_TOTAL.set(len(records))
-            _SESS_RED.set(sum(1 for r in records if r.status == "red"))
-            _SESS_ESC.set(sum(
-                1 for r in records
-                if (r.data.get("conversation_escalation") or "").lower() == "escalate_now"
-            ))
+            escalation = func.lower(ChatSession.data["conversation_escalation"].as_string())
+            _SESS_TOTAL.set(db.query(func.count(ChatSession.session_id)).scalar())
+            _SESS_RED.set(db.query(func.count(ChatSession.session_id))
+                          .filter(ChatSession.status == "red").scalar())
+            _SESS_ESC.set(db.query(func.count(ChatSession.session_id))
+                          .filter(escalation == "escalate_now").scalar())
     except Exception as exc:
         log.error("metrics_db_failed", error=str(exc))
 
@@ -237,7 +256,8 @@ def login():
     if user_ok and pass_ok:
         log.info("login_success", user=ADMIN_USER)
         return jsonify({"access_token": _issue_token(), "token_type": "bearer"})
-    log.warning("login_failed", user=data.get("username"))
+    # The submitted username is not logged: people sometimes type a password into it.
+    log.warning("login_failed", remote_addr=request.remote_addr)
     return jsonify({"error": "invalid credentials"}), 401
 
 # ── Helpers ───────────────────────────────────────────────────────────────────

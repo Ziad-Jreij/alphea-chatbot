@@ -3,7 +3,8 @@ name: Release
 # Push a tag like v1.0.0 to publish:
 #   - Docker images to GHCR: ghcr.io/<owner>/alphea-{rasa,actions,dashboard}:<version> and :latest
 #   - a trained Rasa model attached to the GitHub release as alphea-model.tar.gz,
-#     which scripts/setup.sh downloads so users can skip training
+#     with its SHA-256 in alphea-model.tar.gz.sha256; scripts/setup.sh downloads
+#     and verifies both so users can skip training
 on:
   push:
     tags: ["v*.*.*"]
@@ -79,6 +80,8 @@ jobs:
 
       - name: Attach to release
         run: |
+          (cd release-models && sha256sum alphea-model.tar.gz > alphea-model.tar.gz.sha256)
           gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 \
             || gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes
-          gh release upload "$GITHUB_REF_NAME" release-models/alphea-model.tar.gz --clobber
+          gh release upload "$GITHUB_REF_NAME" --clobber \
+            release-models/alphea-model.tar.gz release-models/alphea-model.tar.gz.sha256

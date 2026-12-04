@@ -18,12 +18,15 @@ The defaults are safe for a single machine: internal services listen on `127.0.0
 
 | Setting | Why |
 |---|---|
-| Run `scripts/setup.sh` or set every secret in `.env` yourself | `JWT_SECRET_KEY`, `DASHBOARD_INGEST_TOKEN` and `RASA_AUTH_TOKEN` must be long random strings. The dashboard rejects short or default values. |
-| Never commit `.env` | It is gitignored. Rotate every secret if it leaks. |
-| Set `CORS_ORIGINS` and `RASA_CORS_ORIGINS` to your real domain | `*` is for local development only. |
+| **Set `CORS_ORIGINS` and `RASA_CORS_ORIGINS` to your real domain** | The default `*` is for localhost only: it lets any website embed your chat socket and use your compute and order lookups. The dashboard logs `cors_allows_any_origin` at startup while it is `*`. |
+| Run `scripts/setup.sh` or set every secret in `.env` yourself | `JWT_SECRET_KEY`, `DASHBOARD_INGEST_TOKEN`, `RASA_AUTH_TOKEN` and `DB_PASSWORD` must be long random strings. The dashboard rejects short or default values, and Docker Compose refuses to start without them. |
+| Never commit `.env` | It is gitignored (so are `.env.*` files). Rotate every secret if it leaks. |
 | Put a TLS reverse proxy (nginx, Caddy, Traefik) in front of ports 5001 and 5005 | The services speak plain HTTP. Set `TRUSTED_PROXY_COUNT` to the number of proxies so rate limiting sees real client IPs. |
-| Keep Postgres (5432), Prometheus (9090), Grafana (3000) and the action server (5055) off the public internet | They are bound to `127.0.0.1` in `docker-compose.yml`. `/metrics` on the dashboard is unauthenticated by design, for Prometheus. |
+| On port 5005, forward only the chat paths (`/socket.io/` and `/webhooks/`) | The Rasa HTTP API (`/model`, `/conversations`, ...) is enabled for the health check and tests. It needs `RASA_AUTH_TOKEN`, but the token travels in the URL (`?token=`), where proxies and access logs can record it. |
+| Keep Postgres (5432), Prometheus (9090), Grafana (3000) and the action server (5055) off the public internet | They are bound to `127.0.0.1` in `docker-compose.yml`. |
+| Set `METRICS_TOKEN`, or block `/metrics` at the proxy | `/metrics` on the dashboard is open by default so the bundled Prometheus can scrape it. It is rate-limited and only reveals counts, but you can require a bearer token (see `monitoring/prometheus/prometheus.yml`). |
 | Keep `FLASK_DEBUG=false` | Debug mode allows code execution from the browser. |
+| Only load models you trust | A Rasa model archive is loaded like code. `setup.sh` checks the downloaded model against the SHA-256 published with the release (`alphea-model.tar.gz.sha256`). |
 
 ## Known dependency alerts
 

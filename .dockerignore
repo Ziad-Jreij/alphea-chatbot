@@ -1,12 +1,28 @@
+# The Dockerfiles copy named files only; this keeps the build context small
+# and makes sure local data and secrets are never sent to the Docker daemon.
+.git/
+.github/
+.gitignore
+.env
+.env.*
 .venv/
+.venv-*/
 .rasa/
 .hf_cache/
+models/
+datasets/
+results/
+ci-models/
+ci-results/
+.ci-cache/
+.cache/
+.config/
+.keras/
+.ruff_cache/
+.pytest_cache/
 __pycache__/
 *.pyc
 *.pyo
-.env
-.git/
-.gitignore
 *.tar.gz
-datasets/conversation_sessions.csv
-datasets/aspect_sentiment_sessions.csv
+docs/
+RELEASE_ROADMAP.html

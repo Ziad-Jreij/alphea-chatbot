@@ -7,7 +7,7 @@ services:
     environment:
       POSTGRES_DB:       ${DB_NAME:-chatbot}
       POSTGRES_USER:     ${DB_USER:-chatbot}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-chatbot}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set in .env (run scripts/setup.sh)}
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
@@ -41,7 +41,7 @@ services:
       - "5001:5001"
     env_file: .env
     environment:
-      DATABASE_URL: postgresql://${DB_USER:-chatbot}:${DB_PASSWORD:-chatbot}@postgres:5432/${DB_NAME:-chatbot}
+      DATABASE_URL: postgresql://${DB_USER:-chatbot}:${DB_PASSWORD:?DB_PASSWORD must be set in .env (run scripts/setup.sh)}@postgres:5432/${DB_NAME:-chatbot}
       RATELIMIT_STORAGE_URI: redis://redis:6379/0
     depends_on:
       postgres:
@@ -137,7 +137,7 @@ services:
       DB_PORT:     5432
       DB_NAME:     ${DB_NAME:-chatbot}
       DB_USER:     ${DB_USER:-chatbot}
-      DB_PASSWORD: ${DB_PASSWORD:-chatbot}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set in .env (run scripts/setup.sh)}
       RASA_ACTION_ENDPOINT: http://rasa-actions:5055/webhook
       # Read by the health check below.
       RASA_AUTH_TOKEN: ${RASA_AUTH_TOKEN:?RASA_AUTH_TOKEN must be set in .env (run scripts/setup.sh)}

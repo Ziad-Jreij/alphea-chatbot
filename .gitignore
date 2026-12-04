@@ -10,13 +10,18 @@ __pycache__/
 
 # Environment — never commit secrets
 .env
+.env.*
+!.env.example
 
 # Docker build artifacts
 *.tar.gz
 
-# Runtime-generated session data — not source code
-datasets/conversation_sessions.csv
-datasets/aspect_sentiment_sessions.csv
+# Runtime-generated session data (can contain personal data) — not source code
+datasets/*
+!datasets/.gitkeep
+*.db
+*.sqlite
+*.sqlite3
 # Tool caches
 .ruff_cache/
 .pytest_cache/

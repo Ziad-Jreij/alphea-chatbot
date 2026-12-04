@@ -46,6 +46,8 @@ def auth(client):
     ("ADMIN_PASS", "changeme"),
     ("ADMIN_PASS", "elevenchars"),
     ("INGEST_TOKEN", ""),
+    ("METRICS_TOKEN", "short"),
+    ("DATABASE_URL", ""),
 ])
 def test_refuses_insecure_secrets(dash, monkeypatch, attr, value):
     monkeypatch.setattr(dash, attr, value)
@@ -96,6 +98,14 @@ def test_login_rejects_wrong_password(client):
     assert login(client, password="nope").status_code == 401
 
 
+def test_failed_login_does_not_log_the_username(client, dash, monkeypatch):
+    """People sometimes type their password into the username field."""
+    events = []
+    monkeypatch.setattr(dash.log, "warning", lambda event, **kw: events.append((event, kw)))
+    client.post("/api/auth/login", json={"username": "hunter2-typed-here", "password": "nope"})
+    assert events and "hunter2-typed-here" not in repr(events)
+
+
 def test_login_rejects_non_string_password(client):
     r = client.post("/api/auth/login", json={"username": "admin", "password": 123})
     assert r.status_code == 401
@@ -129,6 +139,38 @@ def test_login_rate_limit_ignores_spoofed_forwarded_for(client):
     ]
     assert codes[:5] == [401] * 5
     assert codes[5:] == [429, 429]
+
+
+# ── Prometheus metrics ───────────────────────────────────────────────────────
+
+def _gauge(body, name):
+    line = next(ln for ln in body.splitlines() if ln.startswith(name + " "))
+    return float(line.split()[1])
+
+
+def test_metrics_counts_sessions_in_sql(client):
+    client.post("/api/update_session", headers=INGEST, json={
+        "session_id": "metrics-red", "conversation_escalation": "Escalate_Now"})
+    client.post("/api/update_session", headers=INGEST, json={
+        "session_id": "metrics-green", "criticality": "low"})
+    r = client.get("/metrics")
+    assert r.status_code == 200
+    body = r.get_data(as_text=True)
+    assert _gauge(body, "alphea_sessions_total") >= 2
+    assert _gauge(body, "alphea_sessions_red_alerts") >= 1
+    assert _gauge(body, "alphea_sessions_escalated") >= 1
+
+
+def test_metrics_token_is_optional(client, dash, monkeypatch):
+    monkeypatch.setattr(dash, "METRICS_TOKEN", "m" * 40)
+    assert client.get("/metrics").status_code == 401
+    assert client.get("/metrics", headers={"Authorization": "Bearer wrong"}).status_code == 401
+    assert client.get("/metrics", headers={"Authorization": "Bearer " + "m" * 40}).status_code == 200
+
+
+def test_metrics_is_rate_limited(client):
+    codes = [client.get("/metrics").status_code for _ in range(31)]
+    assert codes[:30] == [200] * 30 and codes[30] == 429
 
 
 # ── Static files ─────────────────────────────────────────────────────────────
