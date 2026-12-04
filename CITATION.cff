@@ -13,6 +13,11 @@ type: software
 authors:
   - given-names: Ziad
     family-names: Jreij
+doi: 10.5281/zenodo.24822805
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24822805
+    description: "Concept DOI: always resolves to the latest archived release"
 repository-code: "https://github.com/Ziad-Jreij/alphea-chatbot"
 url: "https://github.com/Ziad-Jreij/alphea-chatbot"
 license: MIT

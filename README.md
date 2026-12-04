@@ -7,6 +7,7 @@
 ![Python 3.10](https://img.shields.io/badge/python-3.10-blue.svg)
 ![Rasa 3.6](https://img.shields.io/badge/rasa-3.6-5a17ee.svg)
 ![Docker Compose](https://img.shields.io/badge/run%20with-docker%20compose-2496ed.svg)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24822805.svg)](https://doi.org/10.5281/zenodo.24822805)
 
 Alphea is a self-hosted, human-in-the-loop customer service chatbot for e-commerce, built on [Rasa](https://rasa.com/). Every customer message goes through three AI models: **emotion detection** (GoEmotions), **zero-shot risk scoring** (DeBERTa) and **aspect-based sentiment analysis**. Together they decide, with a written reason, when a conversation should go to a human agent, even when the customer sounds calm. A live agent dashboard shows every conversation as it happens, and two analytics datasets build up automatically.
 
@@ -391,7 +392,7 @@ Alphea builds on these open-source projects and models:
 | [bert-base-uncased](https://huggingface.co/google-bert/bert-base-uncased) | Intent featurizer | Apache-2.0 |
 | [rasa-webchat](https://github.com/botfront/rasa-webchat) | Chat widget | Apache-2.0 |
 
-If you use Alphea in research, please cite it (see [CITATION.cff](CITATION.cff)).
+If you use Alphea in research, please cite it: [doi:10.5281/zenodo.24822805](https://doi.org/10.5281/zenodo.24822805) (all versions; see [CITATION.cff](CITATION.cff)).
 
 ## License
 
