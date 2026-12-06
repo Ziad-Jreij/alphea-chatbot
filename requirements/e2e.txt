@@ -1,4 +1,4 @@
 # End-to-end tests (tests/e2e) against a running stack. Install on their own.
-pytest==9.0.3
-python-socketio[client]==5.18.1
+pytest==9.2.0
+python-socketio[client]==5.19.0
 requests==2.34.2
